@@ -4,7 +4,33 @@
    "id": "mxtb27xu8lkl",
    "name": "태프",
    "desc": "태프짱",
-   "posts": []
+   "posts": [
+    {
+     "id": "mxtb3o1tfjje",
+     "title": "태프바보",
+     "date": "2026-12-18",
+     "blocks": [
+      {
+       "type": "img",
+       "path": "images/mxtb3i3273tp.jpg"
+      },
+      {
+       "type": "text",
+       "text": "태프대박"
+      },
+      {
+       "type": "img",
+       "enc": true,
+       "path": "images/mxtb3kek78l2.enc",
+       "blur": "images/mxtb3kek78l2.blur.jpg"
+      },
+      {
+       "type": "text",
+       "text": "태프변태ㄷㄷ"
+      }
+     ]
+    }
+   ]
   }
  ]
 }
