@@ -141,8 +141,9 @@ async function imgSrc(b){
 }
 async function thumb(b){
  if(!b)return '';
+ if(b.enc)return `<img class="blur" src="${b.blur}" alt=""><i class="lk">🔒</i>`;
  const u=await imgSrc(b);
- return u?`<img src="${u}" loading="lazy" alt="">`:`<img class="blur" src="${b.blur}" alt=""><i class="lk">🔒</i>`;
+ return u?`<img src="${u}" loading="lazy" alt="">`:'';
 }
 const blobBytes=(c,q)=>new Promise(r=>c.toBlob(async b=>r(new Uint8Array(await b.arrayBuffer())),'image/jpeg',q));
 async function prepImg(file){
