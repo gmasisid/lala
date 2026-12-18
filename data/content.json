@@ -13,34 +13,6 @@
       {
        "type": "img",
        "path": "images/mxtb3i3273tp.jpg"
-      },
-      {
-       "type": "text",
-       "text": "태프대박"
-      },
-      {
-       "type": "text",
-       "text": "태프변태ㄷㄷ"
-      },
-      {
-       "type": "img",
-       "enc": true,
-       "path": "images/mxtbhrq0l7fo.enc",
-       "blur": "images/mxtbhrq0l7fo.blur.jpg"
-      },
-      {
-       "type": "img",
-       "enc": true,
-       "path": "images/mxtb3kek78l2.enc",
-       "blur": "images/mxtb3kek78l2.blur.jpg",
-       "side": true
-      },
-      {
-       "type": "img",
-       "enc": true,
-       "path": "images/mxtbhvcib2nx.enc",
-       "blur": "images/mxtbhvcib2nx.blur.jpg",
-       "side": true
       }
      ]
     }
