@@ -85,11 +85,12 @@
       },
       {
        "type": "img",
-       "path": "images/mxtddaq7r630.jpg"
+       "path": "images/mxtddcmgwqmu.jpg",
+       "side": false
       },
       {
        "type": "img",
-       "path": "images/mxtddcmgwqmu.jpg",
+       "path": "images/mxtddaq7r630.jpg",
        "side": true
       }
      ]
