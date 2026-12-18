@@ -1,1 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Site</title>
+<style>
+:root{--ink:#161616;--card:#f0f0f0;--mute:#6a6a6a;--line:#e4e4e4;--r:20px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);background:#fff;line-height:1.65;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;font-size:18px}
+nav ul{display:flex;gap:28px;list-style:none;padding:0;font-size:14px;color:var(--mute)}
+.btn{display:inline-block;background:var(--ink);color:#fff;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:600}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.btn.sm{padding:8px 18px}
+.hero{text-align:center;padding:64px 0 24px}
+.badge{display:inline-block;font-size:12px;background:var(--card);padding:4px 14px;border-radius:999px;margin-bottom:18px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.2;letter-spacing:-.02em;margin-bottom:14px}
+.hero p{color:var(--mute);margin:0 auto 26px;max-width:46ch}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+section{padding:56px 0}
+h2{text-align:center;font-size:clamp(24px,3.6vw,34px);letter-spacing:-.01em;margin-bottom:8px}
+.sub{text-align:center;color:var(--mute);margin-bottom:32px}
+.ph{position:relative;overflow:hidden;background:#e2e2e2;border-radius:var(--r);aspect-ratio:4/3}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.blur img{filter:blur(18px);transform:scale(1.15)}
+.cap{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);background:rgba(255,255,255,.92);padding:2px 12px;border-radius:999px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.albums{max-width:720px;margin:0 auto;display:grid;gap:12px}
+.alb{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:var(--r);padding:12px;transition:background .15s}
+.alb:hover{background:#e8e8e8}
+.ph.th{width:88px;flex:none;aspect-ratio:1;border-radius:14px}
+.alb b{display:block;font-size:17px}
+.alb span{font-size:13px;color:var(--mute)}
+.empty{text-align:center;color:var(--mute)}
+.card{background:var(--card);border-radius:var(--r);padding:32px;max-width:720px;margin:0 auto;text-align:center}
+.card p{color:var(--mute)}
+.faq{max-width:720px;margin:0 auto}
+details{background:var(--card);border-radius:14px;padding:16px 22px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right}
+details[open] summary::after{content:"–"}
+details p{margin-top:10px;color:var(--mute);font-size:14px}
+.cta{background:var(--card);border-radius:28px;padding:52px 24px;text-align:center}
+.cta h2{margin-bottom:20px}
+footer{background:var(--card);margin-top:56px;padding:36px 0;font-size:14px;color:var(--mute);text-align:center}
+.back{display:inline-block;margin:28px 0 8px;font-size:14px;color:var(--mute)}
+.pics{columns:3 240px;column-gap:12px;padding-bottom:40px}
+.pics .ph{aspect-ratio:auto;margin-bottom:12px;break-inside:avoid;animation:pop .5s both;animation-delay:calc(min(var(--i),14)*60ms)}
+.pics .ph img{height:auto}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.pics .ph{animation:none}}
+@media(max-width:760px){
+ nav ul{display:none}
+ .hero{padding:40px 0 16px}
+ section{padding:36px 0}
+ .pics{columns:2;column-gap:10px}
+ .pics .ph{margin-bottom:10px}
+}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <a class="logo" href="./" data-t="logo" data-l="사이트 이름">My Site</a>
+ <ul><li><a href="./#albums">앨범</a></li><li><a href="./#about">소개</a></li><li><a href="./#faq">FAQ</a></li></ul>
+ <a class="btn sm" data-mail href="#" data-t="nav-btn" data-l="상단 문의 버튼">문의하기</a>
+</div></nav>
 
+<div id="home">
+ <main class="wrap">
+  <div class="hero">
+   <span class="badge" data-t="badge" data-l="상단 작은 문구">새 사진을 올리는 중이에요</span>
+   <h1 data-t="title" data-l="메인 제목">사진으로 담아낸 나의 이야기</h1>
+   <p data-t="intro" data-l="메인 소개 문장">여기에 사이트를 한 줄로 소개하는 문장을 적어 주세요.</p>
+   <div class="btns"><a class="btn" href="#albums" data-t="btn1" data-l="첫 번째 버튼">앨범 보기</a><a class="btn ghost" data-mail href="#" data-t="btn2" data-l="두 번째 버튼">문의하기</a></div>
+  </div>
+
+  <section id="albums">
+   <h2 data-t="alb-title" data-l="앨범 목록 제목">앨범</h2>
+   <p class="sub" data-t="alb-sub" data-l="앨범 목록 설명">보고 싶은 앨범을 눌러 보세요</p>
+   <div class="albums" id="list"></div>
+  </section>
+
+  <section id="about">
+   <h2 data-t="about-title" data-l="소개 제목">소개</h2>
+   <div class="card"><p data-t="about-text" data-l="소개 내용">이곳이 어떤 곳인지 소개하는 글을 여기에 적어 주세요.</p></div>
+  </section>
+
+  <section id="faq">
+   <h2 data-t="faq-title" data-l="FAQ 제목">자주 묻는 질문</h2>
+   <div class="faq" style="margin-top:28px">
+    <details><summary data-t="q1" data-l="질문 1">질문 1</summary><p data-t="a1" data-l="답변 1">답변을 적어 주세요.</p></details>
+    <details><summary data-t="q2" data-l="질문 2">질문 2</summary><p data-t="a2" data-l="답변 2">답변을 적어 주세요.</p></details>
+    <details><summary data-t="q3" data-l="질문 3">질문 3</summary><p data-t="a3" data-l="답변 3">답변을 적어 주세요.</p></details>
+   </div>
+  </section>
+
+  <section id="contact"><div class="cta">
+   <h2 data-t="cta-title" data-l="하단 문의 제목">궁금한 게 있나요?</h2>
+   <a class="btn" data-mail href="#" data-t="cta-btn" data-l="하단 문의 버튼">메일 보내기</a>
+  </div></section>
+ </main>
+</div>
+
+<main class="wrap" id="album" hidden>
+ <a class="back" href="./#albums">목록으로 돌아가기</a>
+ <h1 id="atitle" style="font-size:clamp(26px,4vw,38px);margin-bottom:24px"></h1>
+ <div class="pics" id="pics"></div>
+</main>
+
+<footer>문의: <span data-t="email" data-l="문의 이메일">your@email.com</span></footer>
+
+<script>
+const mk=p=>{const d=document.createElement('div');d.className='ph'+(p.blur?' blur':'');
+ if(p.src){const i=new Image();i.src=p.src;i.alt=p.title||'';i.loading='lazy';d.append(i)}
+ if(p.title){const c=document.createElement('span');c.className='cap';c.textContent=p.title;d.append(c)}
+ return d};
+fetch('site.json?'+Date.now()).then(r=>r.json()).catch(()=>({})).then(S=>{
+ const T=S.texts||{},A=S.albums||[];
+ document.querySelectorAll('[data-t]').forEach(e=>{if(T[e.dataset.t])e.textContent=T[e.dataset.t]});
+ const em=document.querySelector('[data-t=email]').textContent.trim();
+ document.querySelectorAll('[data-mail]').forEach(a=>a.href='mailto:'+em);
+ const id=new URLSearchParams(location.search).get('a'),al=A.find(a=>a.id===id);
+ if(al){
+  document.getElementById('home').hidden=true;document.getElementById('album').hidden=false;
+  document.getElementById('atitle').textContent=al.name;document.title=al.name;
+  document.getElementById('pics').append(...al.photos.map((p,i)=>{const d=mk(p);d.style.setProperty('--i',i);return d}));
+  if(!al.photos.length){const m=document.createElement('p');m.className='empty';m.textContent='아직 사진이 없어요.';document.getElementById('pics').replaceWith(m)}
+  return;
+ }
+ const list=document.getElementById('list');
+ if(!A.length){const m=document.createElement('p');m.className='empty';m.textContent='아직 앨범이 없어요.';list.append(m);return}
+ list.append(...A.map(a=>{
+  const l=document.createElement('a');l.className='alb';l.href='?a='+encodeURIComponent(a.id);
+  const c=mk(a.photos[0]?{src:a.photos[0].src,blur:a.photos[0].blur}:{});c.classList.add('th');
+  const t=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span');
+  n.textContent=a.name;s.textContent='사진 '+a.photos.length+'장';t.append(n,s);l.append(c,t);return l}));
+});
+</script>
+</body>
+  {
+  "title": "My Archive",
+  "sub": "좋아하는 이야기와 그림을 모아두는 곳",
+  "accent": "#5b6ee1",
+  "footer": "",
+  "salt": "",
+  "check": null
+}
+  {
+  "folders": []
+}
+</html>
