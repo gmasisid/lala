@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--accent:#5b6ee1;--bg:#f7f7f9;--fg:#1d1d22;--mut:#85858f;--card:#fff;--line:#e5e5ea}
-@media(prefers-color-scheme:dark){:root{--bg:#131316;--fg:#ebebf0;--mut:#8b8b96;--card:#1c1c21;--line:#2b2b32}}
+:root{--accent:#4f46e5;--bg:#eef0f8;--fg:#17171c;--mut:#6a6a78;--card:#fff;--line:#cfd2e3}
+@media(prefers-color-scheme:dark){:root{--bg:#131318;--fg:#f0f0f5;--mut:#a0a0ae;--card:#1f1f27;--line:#3a3a48;--accent:#8b83ff}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 header,main,footer{max-width:800px;margin:0 auto;padding:18px}
@@ -22,9 +22,9 @@ h1{font-size:1.55rem}h2{font-size:1.6rem;margin-bottom:2px}
 .crumb a{color:var(--accent);cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
-.card:hover{border-color:var(--accent)}
+.card{box-shadow:0 1px 3px rgba(30,30,80,.08)}.card:hover{border-color:var(--accent);box-shadow:0 3px 10px rgba(79,70,229,.18)}
 .card .t{padding:12px 14px}.card b{display:block}.card small{color:var(--mut)}
-.add{display:flex;align-items:center;justify-content:center;min-height:84px;color:var(--accent);border-style:dashed}
+.add{display:flex;align-items:center;justify-content:center;min-height:84px;color:var(--accent);border:2px dashed var(--accent);background:transparent;font-weight:700}
 .cover{aspect-ratio:4/3;background:var(--line);position:relative;overflow:hidden}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .blur{filter:blur(16px);transform:scale(1.2)}
@@ -35,11 +35,15 @@ h1{font-size:1.55rem}h2{font-size:1.6rem;margin-bottom:2px}
 .lockbox{cursor:pointer}
 .lockbox span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.9rem;background:rgba(0,0,0,.25);color:#fff}
 .txtlock{padding:22px;border:1px dashed var(--line);border-radius:8px;color:var(--mut);text-align:center;margin:18px 0}
+.row{display:flex;gap:10px;align-items:flex-start;margin:18px 0}.row .pic{flex:1;min-width:0;margin-block:0}
+.blk.side{margin-left:22px;border-left:4px solid var(--accent)}
 .txt{white-space:pre-wrap;margin:18px 0;word-break:keep-all;overflow-wrap:anywhere}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 button{font:inherit;font-size:.88rem;padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
 button:hover{border-color:var(--accent)}
-button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hd .bar{margin:0}
+button{border-width:1.5px}
 button.danger{color:#d4483b}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .in,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);margin:5px 0}
@@ -117,11 +121,11 @@ async function load(){
   if(admin){site=await gjson('data/site.json');data=await gjson('data/content.json')}
   else{site=await(await fetch('data/site.json?'+Date.now())).json();data=await(await fetch('data/content.json?'+Date.now())).json()}
  }catch(e){if(!site.title)site={title:'Archive'}}
- document.documentElement.style.setProperty('--accent',site.accent||'#5b6ee1');document.title=site.title||'Archive';
+ document.documentElement.style.setProperty('--accent',site.accent||'#4f46e5');document.title=site.title||'Archive';
 }
 function chrome(){
- $('#h').innerHTML=`<a data-go="#/"><h1>${esc(site.title||'Archive')}</h1></a>`+(site.sub?`<p class="sub">${esc(site.sub)}</p>`:'');
- $('#f').innerHTML=`<span class="sub">${esc(site.footer||'')}</span> `+(admin?`<a class="sm" data-go="#/settings">설정</a> · <a class="sm" data-act="logout">로그아웃</a>`:`<a class="sm" data-act="login">관리</a>`);
+ $('#h').innerHTML=`<div class="hd"><a data-go="#/"><h1>${esc(site.title||'Archive')}</h1></a><div class="bar">`+(admin?`<button data-go="#/settings">설정</button><button data-act="logout">로그아웃</button>`:`<button class="pri" data-act="login">관리</button>`)+`</div></div>`+(site.sub?`<p class="sub">${esc(site.sub)}</p>`:'');
+ $('#f').innerHTML=`<span class="sub">${esc(site.footer||'')}</span>`;
 }
 
 /* ---------- 이미지 ---------- */
@@ -173,22 +177,27 @@ async function postView(fid,pid){
  const f=data.folders.find(x=>x.id==fid),p=f?.posts.find(x=>x.id==pid);if(!p)return home();
  let h=`<div class="crumb"><a data-go="#/">처음</a> / <a data-go="#/f/${f.id}">${esc(f.name)}</a></div><h2>${esc(p.title)}</h2><div class="sub">${esc(p.date||'')}</div>`;
  if(admin)h+=`<div class="bar"><button data-act="editPost" data-f="${f.id}" data-p="${p.id}">수정</button><button class="danger" data-act="delPost" data-f="${f.id}" data-p="${p.id}">삭제</button></div>`;
+ let row=null;
+ const flush=()=>{if(row){h+=row.length>1?`<div class="row">${row.join('')}</div>`:row[0];row=null}};
  for(const b of p.blocks){
   if(b.type==='img'){
    const u=await imgSrc(b);
-   h+=u?`<figure class="pic" style="margin-inline:0"><img src="${u}" data-act="zoom" data-src="${u}" alt=""></figure>`
-       :`<figure class="pic lockbox" data-act="unlock" style="margin-inline:0"><img class="blur" src="${b.blur}" alt=""><span>🔒 눌러서 비밀번호 입력</span></figure>`;
-  }else if(b.enc){
-   h+=key?`<p class="txt">${esc(await decText(b))}</p>`:`<div class="txtlock lockbox" data-act="unlock">🔒 잠긴 글 · 눌러서 비밀번호 입력</div>`;
-  }else h+=`<p class="txt">${esc(b.text)}</p>`;
+   const fig=u?`<figure class="pic" style="margin-inline:0"><img src="${u}" data-act="zoom" data-src="${u}" alt=""></figure>`
+       :`<figure class="pic lockbox" data-act="unlock" style="margin-inline:0"><img class="blur" src="${b.blur}" alt=""><span>🔒 눌러서 열기</span></figure>`;
+   if(b.side&&row)row.push(fig);else{flush();row=[fig]}
+  }else{
+   flush();
+   h+=b.enc?(key?`<p class="txt">${esc(await decText(b))}</p>`:`<div class="txtlock lockbox" data-act="unlock">🔒 잠긴 글 · 눌러서 비밀번호 입력</div>`):`<p class="txt">${esc(b.text)}</p>`;
+  }
  }
+ flush();
  m.innerHTML=h;
 }
 function settings(){
  m.innerHTML=`<div class="crumb"><a data-go="#/">처음</a> / 설정</div>
  <label>사이트 제목</label><input class="in" id="s1" value="${esc(site.title)}">
  <label>소개 문구</label><input class="in" id="s2" value="${esc(site.sub)}">
- <label>포인트 색</label><br><input type="color" id="s3" value="${site.accent||'#5b6ee1'}"><br><br>
+ <label>포인트 색</label><br><input type="color" id="s3" value="${site.accent||'#4f46e5'}"><br><br>
  <label>하단 문구</label><input class="in" id="s4" value="${esc(site.footer)}">
  <label>잠금 비밀번호</label>${site.check?'<p class="sub">설정되어 있어요. 바꾸면 기존 잠금 파일을 열 수 없어서 변경 기능은 없어요.</p>':'<input class="in" id="s5" type="password" placeholder="새 비밀번호"><p class="sub">꼭 기억해 두세요. 잃어버리면 복구할 수 없어요.</p>'}
  <div class="bar"><button class="pri" data-act="saveSite">저장</button></div>`;
@@ -200,8 +209,8 @@ function editor(){
  const bl=e.blocks.map((b,i)=>{
   const ctl=`<div class="ctl"><button data-act="up" data-i="${i}">▲</button><button data-act="down" data-i="${i}">▼</button><button class="danger" data-act="rm" data-i="${i}">삭제</button></div>`;
   if(b.type==='text')return `<div class="blk">${ctl}<textarea data-k="text" data-i="${i}" rows="6" placeholder="글을 입력하세요">${esc(b.text)}</textarea><label><input type="checkbox" data-k="lock" data-i="${i}" ${b.lock?'checked':''}> 🔒 이 글 잠그기</label></div>`;
-  const locked=b.lock||b.enc,src=b.pending?b.url:(blobs[b.path]||(b.enc?b.blur:b.path));
-  return `<div class="blk${locked?' lockon':''}">${ctl}<div class="pic"><img src="${src}" alt=""></div><label><input type="checkbox" data-k="lock" data-i="${i}" ${locked?'checked':''} ${b.pending?'':'disabled'}> 🔒 블러·잠금${b.pending?'':' (저장된 사진은 변경 불가)'}</label></div>`;
+  const canSide=i>0&&e.blocks[i-1].type==='img',locked=b.lock||b.enc,src=b.pending?b.url:(blobs[b.path]||(b.enc?b.blur:b.path));
+  return `<div class="blk${locked?' lockon':''}${b.side&&canSide?' side':''}">${ctl}<div class="pic"><img src="${src}" alt=""></div><label><input type="checkbox" data-k="lock" data-i="${i}" ${locked?'checked':''} ${b.pending?'':'disabled'}> 🔒 블러·잠금${b.pending?'':' (저장된 사진은 변경 불가)'}</label>${canSide?`<br><label><input type="checkbox" data-k="side" data-i="${i}" ${b.side?'checked':''}> ↔ 위 사진과 나란히</label>`:''}</div>`;
  }).join('');
  m.innerHTML=`<div class="crumb">${e.pid?'글 수정':'새 글'}</div>
  <input class="in" data-k="title" placeholder="제목" value="${esc(e.title)}"><input class="in" type="date" data-k="date" value="${esc(e.date)}">${bl}
@@ -219,7 +228,7 @@ async function savePost(){
    const {full,blur}=await prepImg(b.file),base='images/'+uid();let nb;
    if(b.lock){await gput(base+'.enc',toB64(await enc(full)));await gput(base+'.blur.jpg',toB64(blur));nb={type:'img',enc:true,path:base+'.enc',blur:base+'.blur.jpg'}}
    else{await gput(base+'.jpg',toB64(full));nb={type:'img',path:base+'.jpg'}}
-   blobs[nb.path]=b.url;out.push(nb);
+   if(b.side)nb.side=true;blobs[nb.path]=b.url;out.push(nb);
   }else out.push(b);
  }
  const f=data.folders.find(x=>x.id==e.fid);let pid=e.pid;
@@ -265,7 +274,7 @@ document.addEventListener('click',async e=>{
  try{await acts[a.dataset.act](a.dataset)}catch(err){busy();alert('오류: '+err.message)}
 });
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!edit||!k)return;if(k==='title'||k==='date')edit[k]=t.value;if(k==='text')edit.blocks[t.dataset.i].text=t.value});
-document.addEventListener('change',e=>{const t=e.target;if(!edit||t.dataset.k!=='lock')return;edit.blocks[t.dataset.i].lock=t.checked;t.closest('.blk').classList.toggle('lockon',t.checked)});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(!edit||(k!=='lock'&&k!=='side'))return;edit.blocks[t.dataset.i][k]=t.checked;t.closest('.blk').classList.toggle(k==='lock'?'lockon':'side',t.checked)});
 $('#file').addEventListener('change',e=>{
  for(const f of e.target.files)edit.blocks.push({type:'img',pending:true,file:f,url:URL.createObjectURL(f),lock:false});
  e.target.value='';editor();
@@ -278,4 +287,3 @@ window.addEventListener('hashchange',route);
 </script>
 </body>
 </html>
-
