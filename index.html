@@ -56,7 +56,7 @@ label{font-size:.85rem;color:var(--mut)}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:30;cursor:zoom-out}
 #zoom img{max-width:96vw;max-height:94vh}
 footer{padding-bottom:50px}
- #dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:18px}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:18px}
 #dlg .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;width:100%;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #dlg b{display:block;font-family:"Noto Serif KR",serif;font-size:1.1rem;margin-bottom:6px}
 #dlg .bar{justify-content:flex-end;margin:12px 0 0}
@@ -78,7 +78,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const busy=t=>{const e=$('#toast');e.textContent=t||'';e.style.display=t?'block':'none'};
 let site={},data={folders:[]},key=null,admin=false,edit=null,blobs={},cfg=null;
 try{cfg=JSON.parse(localStorage.getItem('bk_cfg')||'null')}catch{}
- function dlg(title,{msg='',input=false,type='text',ph='',val='',ok='확인',cancel=true,danger=false}={}){
+function dlg(title,{msg='',input=false,type='text',ph='',val='',ok='확인',cancel=true,danger=false}={}){
  return new Promise(res=>{
   const d=document.createElement('div');d.id='dlg';
   d.innerHTML=`<div class="box"><b>${esc(title)}</b>${msg?`<p class="sub">${esc(msg)}</p>`:''}${input?`<input class="in" type="${type}" placeholder="${esc(ph)}" value="${esc(val)}" autocomplete="off">`:''}<div class="bar">${cancel?'<button data-n>취소</button>':''}<button class="${danger?'danger':'pri'}" data-y>${esc(ok)}</button></div></div>`;
