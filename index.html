@@ -67,7 +67,7 @@ label{font-size:.85rem;color:var(--mut)}
 footer{padding-bottom:50px}
 #dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:18px}
 #dlg .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;width:100%;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
-#dlg b{display:#dlg b{display:block;font-family:"Griun",serif;font-size:1.1rem;margin-bottom:6px}
+#dlg b{display:block;font-family:"Griun",serif;font-size:1.1rem;margin-bottom:6px}
 #dlg .bar{justify-content:flex-end;margin:12px 0 0}
 #dlg p{margin:0 0 6px;white-space:pre-wrap}
 input[type=date].in{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:42px;text-align:left}
@@ -79,12 +79,17 @@ input[type=date].in::-webkit-date-and-time-value{text-align:left}
 .ibanner{height:150px;background:var(--line) center/cover no-repeat}
 .iprof{padding:0 24px 22px}
 .iav{width:72px;height:72px;border-radius:18px;border:4px solid var(--card);background:var(--line) center/cover no-repeat;margin-top:-36px}
-.iname{font-family:"Griun",serif;.iname{font-family:"Griun",serif;font-size:1.6rem;font-weight:700;margin:10px 0 2px}
+.iname{font-family:"Griun",serif;font-size:1.6rem;font-weight:700;margin:10px 0 2px}
+ 
 .itab{width:100%;border-collapse:collapse}
 .itab td{padding:14px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .itab tr:last-child td{border-bottom:0}
 .itab td:first-child{width:32%;color:var(--accent);font-weight:700;font-size:.92rem}
 .ienter{display:block;width:100%;padding:14px;font-size:1rem}
+.irow{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.irow .cols{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.irow textarea{margin:2px 0;min-height:44px}
+.irow .ctl{display:flex;flex-direction:column;gap:6px}
 </style>
 </head>
 <body>
@@ -225,21 +230,28 @@ function introView(){
  <button class="pri ienter" data-act="enter">들어가기</button></div>`
  +(admin?`<div class="bar"><button data-act="introEdit">소개 수정</button></div>`:'');
 }
+let irows=null;
 function readIntro(){
  const t=site.intro=site.intro||{};
- t.name=$('#i1').value;t.sub=$('#i2').value;
- t.rows=$('#i3').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?{k:s,v:''}:{k:s.slice(0,i).trim(),v:s.slice(i+1).trim()}});
+ if($('#i1')){t.name=$('#i1').value;t.sub=$('#i2').value}
+ if(irows){
+  document.querySelectorAll('.irow').forEach((el,i)=>{irows[i]={k:el.querySelector('[data-c=k]').value,v:el.querySelector('[data-c=v]').value}});
+  t.rows=irows.filter(r=>r.k.trim()||r.v.trim());
+ }
 }
 function introForm(){
  const t=site.intro||{};
+ if(!irows)irows=(t.rows||[]).map(r=>({...r}));
+ const rows=irows.map((r,i)=>`<div class="irow"><div class="cols"><textarea data-c="k" rows="2" placeholder="왼쪽 (제목)">${esc(r.k)}</textarea><textarea data-c="v" rows="2" placeholder="오른쪽 (내용)">${esc(r.v)}</textarea></div><div class="ctl"><button data-act="irUp" data-i="${i}">▲</button><button data-act="irDown" data-i="${i}">▼</button><button class="danger" data-act="irDel" data-i="${i}">삭제</button></div></div>`).join('');
  m.innerHTML=`<div class="crumb">소개 화면 수정</div>
  <label>이름</label><input class="in" id="i1" value="${esc(t.name||'')}">
  <label>한 줄 소개</label><input class="in" id="i2" value="${esc(t.sub||'')}">
- <label>항목 (한 줄에 하나씩, '제목 | 내용' 형태로 써요)</label>
- <textarea id="i3" rows="8">${esc((t.rows||[]).map(r=>r.k+' | '+r.v).join('\n'))}</textarea>
+ <label>항목</label>${rows}
+ <div class="bar"><button data-act="irAdd">+ 항목 추가</button></div>
  <div class="bar"><button data-act="introBanner">배경 사진 ${t.banner?'변경':'넣기'}</button><button data-act="introAvatar">프로필 사진 ${t.avatar?'변경':'넣기'}</button></div>
  <div class="bar"><button class="pri" data-act="introSave">저장</button><button data-act="introCancel">취소</button></div>`;
 }
+const irMove=(i,j)=>{readIntro();if(j<0||j>=irows.length)return;[irows[i],irows[j]]=[irows[j],irows[i]];introForm()};
  
 /* ---------- 화면 ---------- */
 function route(){
@@ -358,9 +370,13 @@ const acts={
  async addFolder(){const name=await ask('폴더 이름');if(!name)return;const desc=(await ask('설명 (없으면 비워두세요)'))||'';data.folders.push({id:uid(),name,desc,posts:[]});busy('저장 중...');await saveContent();busy();route()},
  async editFolder(d){const f=data.folders.find(x=>x.id==d.id);const name=await ask('폴더 이름',{val:f.name});if(!name)return;f.name=name;f.desc=(await ask('설명',{val:f.desc||''}))??f.desc;busy('저장 중...');await saveContent();busy();route()},
  enter(){entered=true;route()},
- introEdit(){introForm()},
- async introSave(){readIntro();busy('저장 중...');await putJson('data/site.json',site);busy();route()},
- introCancel(){route()},
+ introEdit(){irows=null;introForm()},
+ irAdd(){readIntro();irows.push({k:'',v:''});introForm()},
+ irDel(d){readIntro();irows.splice(+d.i,1);introForm()},
+ irUp(d){irMove(+d.i,+d.i-1)},
+ irDown(d){irMove(+d.i,+d.i+1)},
+  async introSave(){readIntro();irows=null;busy('저장 중...');await putJson('data/site.json',site);busy();route()},
+ introCancel(){irows=null;route()},
  introBanner(){iwhich='banner';$('#ifile').click()},
  introAvatar(){iwhich='avatar';$('#ifile').click()},
  folderCover(d){coverFid=d.id;$('#fcover').click()},
