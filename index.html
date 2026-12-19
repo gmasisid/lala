@@ -56,6 +56,11 @@ label{font-size:.85rem;color:var(--mut)}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:30;cursor:zoom-out}
 #zoom img{max-width:96vw;max-height:94vh}
 footer{padding-bottom:50px}
+ #dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:18px}
+#dlg .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;width:100%;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#dlg b{display:block;font-family:"Noto Serif KR",serif;font-size:1.1rem;margin-bottom:6px}
+#dlg .bar{justify-content:flex-end;margin:12px 0 0}
+#dlg p{margin:0 0 6px;white-space:pre-wrap}
 input[type=date].in{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:42px;text-align:left}
 input[type=date].in::-webkit-date-and-time-value{text-align:left}
 </style>
@@ -73,7 +78,22 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const busy=t=>{const e=$('#toast');e.textContent=t||'';e.style.display=t?'block':'none'};
 let site={},data={folders:[]},key=null,admin=false,edit=null,blobs={},cfg=null;
 try{cfg=JSON.parse(localStorage.getItem('bk_cfg')||'null')}catch{}
-
+ function dlg(title,{msg='',input=false,type='text',ph='',val='',ok='확인',cancel=true,danger=false}={}){
+ return new Promise(res=>{
+  const d=document.createElement('div');d.id='dlg';
+  d.innerHTML=`<div class="box"><b>${esc(title)}</b>${msg?`<p class="sub">${esc(msg)}</p>`:''}${input?`<input class="in" type="${type}" placeholder="${esc(ph)}" value="${esc(val)}" autocomplete="off">`:''}<div class="bar">${cancel?'<button data-n>취소</button>':''}<button class="${danger?'danger':'pri'}" data-y>${esc(ok)}</button></div></div>`;
+  const i=d.querySelector('input'),done=v=>{d.remove();res(v)};
+  const yes=()=>done(input?i.value:true),no=()=>done(input?null:false);
+  d.querySelector('[data-y]').onclick=yes;
+  const n=d.querySelector('[data-n]');if(n)n.onclick=no;
+  d.onclick=e=>{if(e.target===d)(cancel?no:yes)()};
+  d.onkeydown=e=>{if(e.key==='Escape')(cancel?no:yes)();if(e.key==='Enter'&&input)yes()};
+  document.body.append(d);(i||d.querySelector('[data-y]')).focus();
+ });
+}
+const ask=(title,o)=>dlg(title,{...o,input:true});
+const note=msg=>dlg('알림',{msg,cancel:false});
+const sure=(msg,ok='삭제')=>dlg('확인',{msg,ok,danger:true});
 /* ---------- 암호화 ---------- */
 const toB64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const fromB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
@@ -82,10 +102,10 @@ async function enc(u8){const iv=crypto.getRandomValues(new Uint8Array(12));const
 async function dec(u8){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8.slice(0,12)},key,u8.slice(12)))}
 async function unlock(){
  if(key)return true;
- if(!site.check){alert('비밀번호가 아직 없어요. 관리자 설정에서 먼저 만들어 주세요.');return false}
- const pw=prompt('비밀번호를 입력하세요');if(!pw)return false;
+ if(!site.check){await note('비밀번호가 아직 없어요. 관리자 설정에서 먼저 만들어 주세요.');return false}
+ const pw=await ask('비밀번호를 입력하세요',{type:'password',ph:'비밀번호'});if(!pw)return false;
  try{key=await derive(pw,fromB64(site.salt));if(new TextDecoder().decode(await dec(fromB64(site.check)))!=='ok')throw 0;return true}
- catch{key=null;alert('비밀번호가 맞지 않아요');return false}
+ catch{key=null;await note('비밀번호가 맞지 않아요');return false}
 }
 async function setPw(pw){const salt=crypto.getRandomValues(new Uint8Array(16));site.salt=toB64(salt);key=await derive(pw,salt);site.check=toB64(await enc(new TextEncoder().encode('ok')))}
 const decText=async b=>new TextDecoder().decode(await dec(fromB64(b.d)));
@@ -108,10 +128,10 @@ const paths=bs=>bs.flatMap(b=>b.type==='img'&&b.path?[b.path,b.blur].filter(Bool
 async function login(){
  const host=location.hostname,seg=location.pathname.split('/')[1];
  const guess=host.endsWith('.github.io')?host.split('.')[0]+'/'+(seg||host):'';
- const repo=prompt('저장소 (아이디/저장소이름)',cfg?.repo||guess);if(!repo)return;
- const token=prompt('GitHub 토큰을 붙여넣으세요');if(!token)return;
+ const repo=await ask('저장소 (아이디/저장소이름)',{val:cfg?.repo||guess});if(!repo)return;
+ const token=await ask('GitHub 토큰을 붙여넣으세요',{type:'password'});if(!token)return;
  const r=await fetch('https://api.github.com/repos/'+repo,{headers:{Authorization:'Bearer '+token}});
- if(!r.ok)return alert('로그인 실패: 저장소 이름이나 토큰을 확인하세요');
+ if(!r.ok)return note('로그인 실패: 저장소 이름이나 토큰을 확인하세요');
  cfg={repo,token};try{localStorage.setItem('bk_cfg',JSON.stringify(cfg))}catch{}
  admin=true;await load();chrome();route();
 }
@@ -221,8 +241,8 @@ function editor(){
  <div class="bar"><button class="pri" data-act="save">저장</button><button data-act="cancel">취소</button></div>`;
 }
 async function savePost(){
- const e=edit;if(!e.title.trim())return alert('제목을 입력하세요');
- if(e.blocks.some(b=>b.lock)&&!key){if(!site.check)return alert('잠금을 쓰려면 먼저 설정에서 비밀번호를 만들어 주세요');if(!await unlock())return}
+ const e=edit;if(!e.title.trim())return note('제목을 입력하세요');
+ if(e.blocks.some(b=>b.lock)&&!key){if(!site.check)return note('잠금을 쓰려면 먼저 설정에서 비밀번호를 만들어 주세요');if(!await unlock())return}
  busy('저장 중... (사진이 많으면 시간이 걸려요)');
  const out=[];
  for(const b of e.blocks){
@@ -247,9 +267,9 @@ const acts={
  login,logout,
  async unlock(){if(await unlock())route()},
  zoom(d){const z=document.createElement('div');z.id='zoom';z.innerHTML=`<img src="${d.src}" alt="">`;z.onclick=()=>z.remove();document.body.append(z)},
- async addFolder(){const name=prompt('폴더 이름');if(!name)return;const desc=prompt('설명 (없으면 비워두세요)')||'';data.folders.push({id:uid(),name,desc,posts:[]});busy('저장 중...');await saveContent();busy();route()},
- async editFolder(d){const f=data.folders.find(x=>x.id==d.id);const name=prompt('폴더 이름',f.name);if(!name)return;f.name=name;f.desc=prompt('설명',f.desc||'')??f.desc;busy('저장 중...');await saveContent();busy();route()},
- async delFolder(d){const f=data.folders.find(x=>x.id==d.id);if(!confirm(`'${f.name}' 폴더와 안의 글 ${f.posts.length}개를 모두 삭제할까요?`))return;busy('삭제 중...');for(const p of f.posts)for(const x of paths(p.blocks))await gdel(x);data.folders=data.folders.filter(x=>x!==f);await saveContent();busy();location.hash='#/';route()},
+ async addFolder(){const name=await ask('폴더 이름');if(!name)return;const desc=(await ask('설명 (없으면 비워두세요)'))||'';data.folders.push({id:uid(),name,desc,posts:[]});busy('저장 중...');await saveContent();busy();route()},
+ async editFolder(d){const f=data.folders.find(x=>x.id==d.id);const name=await ask('폴더 이름',{val:f.name});if(!name)return;f.name=name;f.desc=(await ask('설명',{val:f.desc||''}))??f.desc;busy('저장 중...');await saveContent();busy();route()},
+ async delFolder(d){const f=data.folders.find(x=>x.id==d.id);if(!await sure(`'${f.name}' 폴더와 안의 글 ${f.posts.length}개를 모두 삭제할까요?`))return;busy('삭제 중...');for(const p of f.posts)for(const x of paths(p.blocks))await gdel(x);data.folders=data.folders.filter(x=>x!==f);await saveContent();busy();location.hash='#/';route()},
  newPost(d){edit={fid:d.id,pid:null,title:'',date:new Date().toISOString().slice(0,10),blocks:[],orig:[]};editor()},
  async editPost(d){
   const p=data.folders.find(x=>x.id==d.f).posts.find(x=>x.id==d.p);
@@ -258,7 +278,7 @@ const acts={
   for(const b of blocks)if(b.enc&&b.type==='img'&&key)try{await imgSrc(b)}catch{}
   edit={fid:d.f,pid:p.id,title:p.title,date:p.date||'',blocks,orig:p.blocks};editor();
  },
- async delPost(d){const f=data.folders.find(x=>x.id==d.f),p=f.posts.find(x=>x.id==d.p);if(!confirm(`'${p.title}' 글을 삭제할까요?`))return;busy('삭제 중...');for(const x of paths(p.blocks))await gdel(x);f.posts=f.posts.filter(x=>x!==p);await saveContent();busy();location.hash='#/f/'+f.id;route()},
+ async delPost(d){const f=data.folders.find(x=>x.id==d.f),p=f.posts.find(x=>x.id==d.p);if(!await sure(`'${p.title}' 글을 삭제할까요?`))return;busy('삭제 중...');for(const x of paths(p.blocks))await gdel(x);f.posts=f.posts.filter(x=>x!==p);await saveContent();busy();location.hash='#/f/'+f.id;route()},
  addText(){edit.blocks.push({type:'text',text:'',lock:false});editor()},
  addImg(){$('#file').click()},
  up(d){swap(+d.i,d.i-1)},down(d){swap(+d.i,+d.i+1)},
@@ -274,7 +294,7 @@ const acts={
 document.addEventListener('click',async e=>{
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
  const a=e.target.closest('[data-act]');if(!a||!acts[a.dataset.act])return;
- try{await acts[a.dataset.act](a.dataset)}catch(err){busy();alert('오류: '+err.message)}
+ try{await acts[a.dataset.act](a.dataset)}catch(err){busy();catch(err){busy();await note('오류: '+err.message)}err.message)}
 });
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!edit||!k)return;if(k==='title'||k==='date')edit[k]=t.value;if(k==='text')edit.blocks[t.dataset.i].text=t.value});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(!edit||(k!=='lock'&&k!=='side'))return;edit.blocks[t.dataset.i][k]=t.checked;t.closest('.blk').classList.toggle(k==='lock'?'lockon':'side',t.checked)});
