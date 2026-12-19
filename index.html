@@ -258,8 +258,8 @@ function editor(){
  const bl=e.blocks.map((b,i)=>{
   const ctl=`<div class="ctl"><button data-act="up" data-i="${i}">▲</button><button data-act="down" data-i="${i}">▼</button><button class="danger" data-act="rm" data-i="${i}">삭제</button></div>`;
   if(b.type==='text')return `<div class="blk">${ctl}<textarea data-k="text" data-i="${i}" rows="6" placeholder="글을 입력하세요">${esc(b.text)}</textarea><label><input type="checkbox" data-k="lock" data-i="${i}" ${b.lock?'checked':''}> 🔒 이 글 잠그기</label></div>`;
-  const canSide=i>0&&e.blocks[i-1].type==='img',locked=b.lock||b.enc,src=b.pending?b.url:(blobs[b.path]||(b.enc?b.blur:b.path));
-  return `<div class="blk${locked?' lockon':''}${b.side&&canSide?' side':''}">${ctl}<div class="pic"><img src="${src}" alt=""></div><label><input type="checkbox" data-k="lock" data-i="${i}" ${locked?'checked':''} ${b.pending?'':'disabled'}> 🔒 블러·잠금${b.pending?'':' (저장된 사진은 변경 불가)'}</label>${canSide?`<br><label><input type="checkbox" data-k="side" data-i="${i}" ${b.side?'checked':''}> ↔ 위 사진과 나란히</label>`:''}</div>`;
+  const canSide=i>0&&e.blocks[i-1].type==='img',locked=b.lock!==undefined?b.lock:!!b.enc,src=b.pending?b.url:(blobs[b.path]||(b.enc?b.blur:b.path));
+  return `<div class="blk${locked?' lockon':''}${b.side&&canSide?' side':''}">${ctl}<div class="pic"><img src="${src}" alt=""></div><label><input type="checkbox" data-k="lock" data-i="${i}" ${locked?'checked':''}> 🔒 블러·잠금</label>${canSide?`<br><label><input type="checkbox" data-k="side" data-i="${i}" ${b.side?'checked':''}> ↔ 위 사진과 나란히</label>`:''}</div>`;
  }).join('');
  m.innerHTML=`<div class="crumb">${e.pid?'글 수정':'새 글'}</div>
  <input class="in" data-k="title" placeholder="제목" value="${esc(e.title)}"><input class="in" type="date" data-k="date" value="${esc(e.date)}">${bl}
@@ -268,7 +268,7 @@ function editor(){
 }
 async function savePost(){
  const e=edit;if(!e.title.trim())return note('제목을 입력하세요');
- if(e.blocks.some(b=>b.lock)&&!key){if(!site.check)return note('잠금을 쓰려면 먼저 설정에서 비밀번호를 만들어 주세요');if(!await unlock())return}
+if(e.blocks.some(b=>b.lock||(b.type==='img'&&b.enc&&b.lock===false))&&!key){if(!site.check)return note('잠금을 쓰려면 먼저 설정에서 비밀번호를 만들어 주세요');if(!await unlock())return}
  busy('저장 중... (사진이 많으면 시간이 걸려요)');
  const out=[];
  for(const b of e.blocks){
@@ -278,6 +278,20 @@ async function savePost(){
    if(b.lock){await gput(base+'.enc',toB64(await enc(full)));await gput(base+'.blur.jpg',toB64(blur));nb={type:'img',enc:true,path:base+'.enc',blur:base+'.blur.jpg'}}
    else{await gput(base+'.jpg',toB64(full));nb={type:'img',path:base+'.jpg'}}
    if(b.side)nb.side=true;blobs[nb.path]=b.url;out.push(nb);
+    }else if(b.type==='img'&&b.lock!==undefined&&b.lock!==!!b.enc){
+   const src=await imgSrc(b),blob=await(await fetch(src)).blob(),base='images/'+uid();let nb;
+   if(b.lock){
+    const {full,blur}=await prepImg(blob);
+    await gput(base+'.enc',toB64(await enc(full)));await gput(base+'.blur.jpg',toB64(blur));
+    nb={type:'img',enc:true,path:base+'.enc',blur:base+'.blur.jpg'};
+    blobs[nb.path]=URL.createObjectURL(new Blob([full],{type:'image/jpeg'}));
+   }else{
+    const u8=new Uint8Array(await blob.arrayBuffer());
+    await gput(base+'.jpg',toB64(u8));
+    nb={type:'img',path:base+'.jpg'};
+    blobs[nb.path]=URL.createObjectURL(new Blob([u8],{type:'image/jpeg'}));
+   }
+   if(b.side)nb.side=true;out.push(nb);
   }else out.push(b);
  }
  const f=data.folders.find(x=>x.id==e.fid);let pid=e.pid;
