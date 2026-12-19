@@ -23,18 +23,15 @@
        "blur": "images/mxtcvyfwop7w.blur.jpg"
       },
       {
-       "type": "text",
-       "text": "택이님 프롬... 💕💕"
-      },
-      {
        "type": "img",
        "enc": true,
        "path": "images/mxtcw25kpw9h.enc",
-       "blur": "images/mxtcw25kpw9h.blur.jpg"
+       "blur": "images/mxtcw25kpw9h.blur.jpg",
+       "side": true
       },
       {
        "type": "text",
-       "text": "택이님 프롬 2... 💕💕"
+       "text": "택이님 프롬... 💕💕"
       }
      ]
     },
