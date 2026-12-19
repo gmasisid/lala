@@ -46,6 +46,9 @@ h1{font-size:1.55rem}h2{font-size:1.6rem;margin-bottom:2px}
 .pair{aspect-ratio:auto}
 .pair .pic{aspect-ratio:1/1}
 .pair .pic img,.trio .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pbox{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:14px}
+.pbox>:first-child{margin-top:0}
+.pbox>:last-child{margin-bottom:0}
 .txt{white-space:pre-wrap;margin:18px 0;word-break:keep-all;overflow-wrap:anywhere}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 button{font:inherit;font-size:.88rem;padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
@@ -289,6 +292,7 @@ async function postView(fid,pid){
  if(admin)h+=`<div class="bar"><button data-act="editPost" data-f="${f.id}" data-p="${p.id}">수정</button><button data-act="postPos" data-f="${f.id}" data-p="${p.id}">미리보기 위치</button><button class="danger" data-act="delPost" data-f="${f.id}" data-p="${p.id}">삭제</button></div>`;
  const fg=(b,u)=>u?`<figure class="pic" style="margin-inline:0"><img src="${u}" data-act="zoom" data-src="${u}" alt=""></figure>`
    :`<figure class="pic lockbox" data-act="unlock" style="margin-inline:0"><img class="blur" src="${b.blur}" alt=""><span>🔒 눌러서 열기</span></figure>`;
+ h+=`<div class="pbox">`;
  let run=[];
  const flush=()=>{
   const a=run;run=[];
@@ -304,7 +308,7 @@ async function postView(fid,pid){
   }
  }
  flush();
- m.innerHTML=h;
+ h+=`</div>`;m.innerHTML=h;
 }
 function settings(){
  m.innerHTML=`<div class="crumb"><a data-go="#/">처음</a> / 설정</div>
