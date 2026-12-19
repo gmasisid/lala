@@ -218,7 +218,6 @@ async function folderView(id){
   return `<div class="card" data-go="#/p/${f.id}/${p.id}"><div class="cover">${await thumb(c,p.thumbPos)}</div><div class="t"><b>${esc(p.title)}</b><small>${esc(p.date||'')}</small></div></div>`}));
  $('#g').innerHTML=cards.join('')+(admin?`<div class="card add" data-act="newPost" data-id="${f.id}">+ 새 글</div>`:'');
 }
-async function postView(fid,pid){
  const ratio=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth/i.naturalHeight||1);i.onerror=()=>r(1);i.src=src});
 async function postView(fid,pid){
  const f=data.folders.find(x=>x.id==fid),p=f?.posts.find(x=>x.id==pid);if(!p)return home();
