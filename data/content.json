@@ -190,7 +190,11 @@
       }
      ]
     }
-   ]
+   ],
+   "cover": {
+    "path": "images/mxtsqcqnm5in.jpg",
+    "pos": "50% 50%"
+   }
   }
  ]
 }
