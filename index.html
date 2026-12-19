@@ -87,6 +87,8 @@ input[type=date].in::-webkit-date-and-time-value{text-align:left}
 .itab td:first-child{width:32%;color:var(--accent);font-weight:700;font-size:.92rem}
 .ienter{display:block;width:100%;padding:14px;font-size:1rem}
 .ihint{text-align:center;color:var(--mut);font-size:.9rem;padding:6px 0 14px}
+.mv{display:flex;gap:6px;padding:0 14px 12px}
+.mv button{padding:4px 12px}
 .irow{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .irow .cols{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .irow textarea{margin:2px 0;min-height:44px}
@@ -224,8 +226,8 @@ function introView(){
  const t=site.intro||{};
  const rows=(t.rows||[]).map(r=>`<tr><td>${esc(r.k)}</td><td>${esc(r.v)}</td></tr>`).join('');
  m.innerHTML=`<div data-act="enter" style="cursor:pointer">
- <div class="ibox"><div class="ibanner" style="${t.banner?`background-image:url(${esc(ipath(t.banner))})`:''}"></div>
- <div class="iprof"><div class="iav" style="${t.avatar?`background-image:url(${esc(ipath(t.avatar))})`:''}"></div>
+ <div class="ibox"><div class="ibanner" style="${t.banner?`background-image:url(${esc(ipath(t.banner))});background-position:${esc(t.bannerPos||'50% 50%')}`:''}"></div>
+ <div class="iprof"><div class="iav" style="${t.avatar?`background-image:url(${esc(ipath(t.avatar))});background-position:${esc(t.avatarPos||'50% 50%')}`:''}"></div>
  <div class="iname">${esc(t.name||site.title||'')}</div><div class="sub">${esc(t.sub||'')}</div></div></div>
  ${rows?`<div class="ibox" style="padding:10px 24px"><table class="itab">${rows}</table></div>`:''}
 <div class="ihint">tap to enter</div></div>`
@@ -249,7 +251,7 @@ function introForm(){
  <label>한 줄 소개</label><input class="in" id="i2" value="${esc(t.sub||'')}">
  <label>항목</label>${rows}
  <div class="bar"><button data-act="irAdd">+ 항목 추가</button></div>
- <div class="bar"><button data-act="introBanner">배경 사진 ${t.banner?'변경':'넣기'}</button><button data-act="introAvatar">프로필 사진 ${t.avatar?'변경':'넣기'}</button></div>
+ <div class="bar"><button data-act="introBanner">배경 사진 ${t.banner?'변경':'넣기'}</button>${t.banner?'<button data-act="introBannerPos">배경 위치</button>':''}<button data-act="introAvatar">프로필 사진 ${t.avatar?'변경':'넣기'}</button>${t.avatar?'<button data-act="introAvatarPos">프로필 위치</button>':''}</div>
  <div class="bar"><button class="pri" data-act="introSave">저장</button><button data-act="introCancel">취소</button></div>`;
 }
 const irMove=(i,j)=>{readIntro();if(j<0||j>=irows.length)return;[irows[i],irows[j]]=[irows[j],irows[i]];introForm()};
@@ -276,7 +278,8 @@ async function folderView(id){
  (admin?`<div class="bar"><button data-act="editFolder" data-id="${f.id}">이름·설명 수정</button><button data-act="folderCover" data-id="${f.id}">${f.cover?'대표 사진 변경':'대표 사진 넣기'}</button>${f.cover?`<button data-act="folderCoverPos" data-id="${f.id}">사진 위치</button><button data-act="folderCoverDel" data-id="${f.id}">사진 빼기</button>`:''}<button class="danger" data-act="delFolder" data-id="${f.id}">폴더 삭제</button></div>`:'')+`<div class="grid" id="g"></div>`;
  const cards=await Promise.all(f.posts.map(async p=>{
   const c=p.blocks.find(b=>b.type==='img');
-  return `<div class="card" data-go="#/p/${f.id}/${p.id}"><div class="cover">${await thumb(c,p.thumbPos)}</div><div class="t"><b>${esc(p.title)}</b><small>${esc(p.date||'')}</small></div></div>`}));
+  const idx=f.posts.indexOf(p);
+  return `<div class="card" data-go="#/p/${f.id}/${p.id}"><div class="cover">${await thumb(c,p.thumbPos)}</div><div class="t"><b>${esc(p.title)}</b><small>${esc(p.date||'')}</small></div>${admin?`<div class="mv"><button data-act="postMove" data-f="${f.id}" data-p="${p.id}" data-dir="-1" ${idx===0?'disabled':''}>◀</button><button data-act="postMove" data-f="${f.id}" data-p="${p.id}" data-dir="1" ${idx===f.posts.length-1?'disabled':''}>▶</button></div>`:''}</div>`}));
  $('#g').innerHTML=cards.join('')+(admin?`<div class="card add" data-act="newPost" data-id="${f.id}">+ 새 글</div>`:'');
 }
  const ratio=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth/i.naturalHeight||1);i.onerror=()=>r(1);i.src=src});
@@ -378,6 +381,9 @@ const acts={
  irDown(d){irMove(+d.i,+d.i+1)},
   async introSave(){readIntro();irows=null;busy('저장 중...');await putJson('data/site.json',site);busy();route()},
  introCancel(){irows=null;route()},
+  async introBannerPos(){readIntro();const t=site.intro;const v=await posPick(ipath(t.banner),t.bannerPos);if(!v)return;t.bannerPos=v;introForm()},
+ async introAvatarPos(){readIntro();const t=site.intro;const v=await posPick(ipath(t.avatar),t.avatarPos);if(!v)return;t.avatarPos=v;introForm()},
+ async postMove(d){const f=data.folders.find(x=>x.id==d.f),i=f.posts.findIndex(x=>x.id==d.p),j=i+(+d.dir);if(j<0||j>=f.posts.length)return;[f.posts[i],f.posts[j]]=[f.posts[j],f.posts[i]];busy('저장 중...');await saveContent();busy();route()},
  introBanner(){iwhich='banner';$('#ifile').click()},
  introAvatar(){iwhich='avatar';$('#ifile').click()},
  folderCover(d){coverFid=d.id;$('#fcover').click()},
