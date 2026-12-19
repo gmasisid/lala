@@ -86,6 +86,7 @@ input[type=date].in::-webkit-date-and-time-value{text-align:left}
 .itab tr:last-child td{border-bottom:0}
 .itab td:first-child{width:32%;color:var(--accent);font-weight:700;font-size:.92rem}
 .ienter{display:block;width:100%;padding:14px;font-size:1rem}
+.ihint{text-align:center;color:var(--mut);font-size:.9rem;padding:6px 0 14px}
 .irow{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .irow .cols{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .irow textarea{margin:2px 0;min-height:44px}
@@ -227,7 +228,7 @@ function introView(){
  <div class="iprof"><div class="iav" style="${t.avatar?`background-image:url(${esc(ipath(t.avatar))})`:''}"></div>
  <div class="iname">${esc(t.name||site.title||'')}</div><div class="sub">${esc(t.sub||'')}</div></div></div>
  ${rows?`<div class="ibox" style="padding:10px 24px"><table class="itab">${rows}</table></div>`:''}
- <button class="pri ienter" data-act="enter">들어가기</button></div>`
+<div class="ihint">tap to enter</div></div>
  +(admin?`<div class="bar"><button data-act="introEdit">소개 수정</button></div>`:'');
 }
 let irows=null;
