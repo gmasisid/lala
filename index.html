@@ -181,7 +181,15 @@ async function thumb(b,pos){
  const u=await imgSrc(b);
  return u?`<img src="${u}"${st} loading="lazy" alt="">`:'';
 }
-
+const blobBytes=(c,q)=>new Promise(r=>c.toBlob(async b=>r(new Uint8Array(await b.arrayBuffer())),'image/jpeg',q));
+async function prepImg(file){
+ const bmp=await createImageBitmap(file),sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+ const s=document.createElement('canvas');s.width=24;s.height=Math.max(1,Math.round(24*c.height/c.width));s.getContext('2d').drawImage(c,0,0,s.width,s.height);
+ return{full:await blobBytes(c,.85),blur:await blobBytes(s,.6)};
+}
+ 
 /* ---------- 화면 ---------- */
 function route(){
  edit=null;const p=(location.hash.slice(1)||'/').split('/');
