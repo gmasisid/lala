@@ -67,7 +67,7 @@
      "blocks": [
       {
        "type": "img",
-       "path": "images/mxtc22r3e6y7.jpg"
+       "path": "images/mxtsy6fi61a9.jpg"
       },
       {
        "type": "img",
@@ -95,6 +95,51 @@
       {
        "type": "img",
        "path": "images/mxtddaq7r630.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "path": "images/mxtsy8g84qxo.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxtsyany5kkj.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "path": "images/mxtsyceegqzq.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxtsydwd7piy.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "path": "images/mxtsyg6ygttt.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxtsyi1yultx.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "path": "images/mxtsyk26dyzw.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxtsym3k6l26.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "path": "images/mxtsyobw1mli.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxtsyqgr1xqr.jpg",
        "side": true
       }
      ]
