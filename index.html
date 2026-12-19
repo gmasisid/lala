@@ -413,9 +413,9 @@ const acts={
  }
 };
 document.addEventListener('click',async e=>{
+ const a=e.target.closest('[data-act]');
+ if(a&&acts[a.dataset.act]){try{await acts[a.dataset.act](a.dataset)}catch(err){busy();await note('오류: '+err.message)}return}
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
- const a=e.target.closest('[data-act]');if(!a||!acts[a.dataset.act])return;
- try{await acts[a.dataset.act](a.dataset)}catch(err){busy();await note('오류: '+err.message)}
 });
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!edit||!k)return;if(k==='title'||k==='date')edit[k]=t.value;if(k==='text')edit.blocks[t.dataset.i].text=t.value});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(!edit||(k!=='lock'&&k!=='side'))return;edit.blocks[t.dataset.i][k]=t.checked;t.closest('.blk').classList.toggle(k==='lock'?'lockon':'side',t.checked)});
