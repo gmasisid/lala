@@ -63,6 +63,8 @@ footer{padding-bottom:50px}
 #dlg p{margin:0 0 6px;white-space:pre-wrap}
 input[type=date].in{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:42px;text-align:left}
 input[type=date].in::-webkit-date-and-time-value{text-align:left}
+#dlg input[type=range]{width:100%;margin:6px 0 10px}
+.card .cover{border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -71,6 +73,7 @@ input[type=date].in::-webkit-date-and-time-value{text-align:left}
 <footer id="f"></footer>
 <div id="toast"></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="fcover" accept="image/*" hidden>
 <script>
 const $=s=>document.querySelector(s),m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -94,6 +97,18 @@ function dlg(title,{msg='',input=false,type='text',ph='',val='',ok='확인',canc
 const ask=(title,o)=>dlg(title,{...o,input:true});
 const note=msg=>dlg('알림',{msg,cancel:false});
 const sure=(msg,ok='삭제')=>dlg('확인',{msg,ok,danger:true});
+function posPick(src,pos){
+ return new Promise(res=>{
+  const [x,y]=(pos||'50% 50%').split(' ').map(parseFloat);
+  const d=document.createElement('div');d.id='dlg';
+  d.innerHTML=`<div class="box"><b>미리보기 위치</b><div class="cover" style="border-radius:8px;margin:8px 0"><img src="${src}" style="object-position:${x}% ${y}%" alt=""></div><label>좌우</label><input type="range" min="0" max="100" value="${x}" data-a><label>상하</label><input type="range" min="0" max="100" value="${y}" data-b><div class="bar"><button data-n>취소</button><button class="pri" data-y>확인</button></div></div>`;
+  const im=d.querySelector('img'),a=d.querySelector('[data-a]'),b=d.querySelector('[data-b]');
+  a.oninput=b.oninput=()=>{im.style.objectPosition=a.value+'% '+b.value+'%'};
+  d.querySelector('[data-y]').onclick=()=>{d.remove();res(a.value+'% '+b.value+'%')};
+  d.querySelector('[data-n]').onclick=()=>{d.remove();res(null)};
+  document.body.append(d);
+ });
+}
 /* ---------- 암호화 ---------- */
 const toB64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const fromB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
@@ -159,19 +174,12 @@ async function imgSrc(b){
  const r=await fetch(b.path);const u=await dec(new Uint8Array(await r.arrayBuffer()));
  return blobs[b.path]=URL.createObjectURL(new Blob([u],{type:'image/jpeg'}));
 }
-async function thumb(b){
+async function thumb(b,pos){
  if(!b)return '';
- if(b.enc)return `<img class="blur" src="${b.blur}" alt=""><i class="lk">🔒</i>`;
+ const st=pos?` style="object-position:${esc(pos)}"`:'';
+ if(b.enc)return `<img class="blur" src="${b.blur}"${st} alt=""><i class="lk">🔒</i>`;
  const u=await imgSrc(b);
- return u?`<img src="${u}" loading="lazy" alt="">`:'';
-}
-const blobBytes=(c,q)=>new Promise(r=>c.toBlob(async b=>r(new Uint8Array(await b.arrayBuffer())),'image/jpeg',q));
-async function prepImg(file){
- const bmp=await createImageBitmap(file),sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));
- const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
- const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
- const s=document.createElement('canvas');s.width=24;s.height=Math.max(1,Math.round(24*c.height/c.width));s.getContext('2d').drawImage(c,0,0,s.width,s.height);
- return{full:await blobBytes(c,.85),blur:await blobBytes(s,.6)};
+ return u?`<img src="${u}"${st} loading="lazy" alt="">`:'';
 }
 
 /* ---------- 화면 ---------- */
@@ -183,23 +191,23 @@ function route(){
  home();
 }
 function home(){
- let h=data.folders.map(f=>`<div class="card" data-go="#/f/${f.id}"><div class="t"><b>${esc(f.name)}</b><small>${esc(f.desc||'')}</small><br><small>글 ${f.posts.length}개</small></div></div>`).join('');
+ let h=data.folders.map(f=>`<div class="card" data-go="#/f/${f.id}">${f.cover?`<div class="cover"><img src="${blobs[f.cover.path]||f.cover.path}" style="object-position:${esc(f.cover.pos||'50% 50%')}" loading="lazy" alt=""></div>`:''}<div class="t"><b>${esc(f.name)}</b><small>${esc(f.desc||'')}</small><br><small>글 ${f.posts.length}개</small></div></div>`).join('');
  if(admin)h+=`<div class="card add" data-act="addFolder">+ 폴더 추가</div>`;
  m.innerHTML=`<div class="grid">${h}</div>`;
 }
 async function folderView(id){
  const f=data.folders.find(x=>x.id==id);if(!f)return home();
  m.innerHTML=`<div class="crumb"><a data-go="#/">처음</a> / ${esc(f.name)}</div>`+(f.desc?`<p class="sub">${esc(f.desc)}</p>`:'')+
- (admin?`<div class="bar"><button data-act="editFolder" data-id="${f.id}">이름·설명 수정</button><button class="danger" data-act="delFolder" data-id="${f.id}">폴더 삭제</button></div>`:'')+`<div class="grid" id="g"></div>`;
+ (admin?`<div class="bar"><button data-act="editFolder" data-id="${f.id}">이름·설명 수정</button><button data-act="folderCover" data-id="${f.id}">${f.cover?'대표 사진 변경':'대표 사진 넣기'}</button>${f.cover?`<button data-act="folderCoverPos" data-id="${f.id}">사진 위치</button><button data-act="folderCoverDel" data-id="${f.id}">사진 빼기</button>`:''}<button class="danger" data-act="delFolder" data-id="${f.id}">폴더 삭제</button></div>`:'')+`<div class="grid" id="g"></div>`;
  const cards=await Promise.all(f.posts.map(async p=>{
   const c=p.blocks.find(b=>b.type==='img');
-  return `<div class="card" data-go="#/p/${f.id}/${p.id}"><div class="cover">${await thumb(c)}</div><div class="t"><b>${esc(p.title)}</b><small>${esc(p.date||'')}</small></div></div>`}));
+  return `<div class="card" data-go="#/p/${f.id}/${p.id}"><div class="cover">${await thumb(c,p.thumbPos)}</div><div class="t"><b>${esc(p.title)}</b><small>${esc(p.date||'')}</small></div></div>`}));
  $('#g').innerHTML=cards.join('')+(admin?`<div class="card add" data-act="newPost" data-id="${f.id}">+ 새 글</div>`:'');
 }
 async function postView(fid,pid){
  const f=data.folders.find(x=>x.id==fid),p=f?.posts.find(x=>x.id==pid);if(!p)return home();
  let h=`<div class="crumb"><a data-go="#/">처음</a> / <a data-go="#/f/${f.id}">${esc(f.name)}</a></div><h2>${esc(p.title)}</h2><div class="sub">${esc(p.date||'')}</div>`;
- if(admin)h+=`<div class="bar"><button data-act="editPost" data-f="${f.id}" data-p="${p.id}">수정</button><button class="danger" data-act="delPost" data-f="${f.id}" data-p="${p.id}">삭제</button></div>`;
+ if(admin)h+=`<div class="bar"><button data-act="editPost" data-f="${f.id}" data-p="${p.id}">수정</button><button data-act="postPos" data-f="${f.id}" data-p="${p.id}">미리보기 위치</button><button class="danger" data-act="delPost" data-f="${f.id}" data-p="${p.id}">삭제</button></div>`;
  let row=null;
  const flush=()=>{if(row){h+=row.length>1?`<div class="row">${row.join('')}</div>`:row[0];row=null}};
  for(const b of p.blocks){
@@ -269,7 +277,11 @@ const acts={
  zoom(d){const z=document.createElement('div');z.id='zoom';z.innerHTML=`<img src="${d.src}" alt="">`;z.onclick=()=>z.remove();document.body.append(z)},
  async addFolder(){const name=await ask('폴더 이름');if(!name)return;const desc=(await ask('설명 (없으면 비워두세요)'))||'';data.folders.push({id:uid(),name,desc,posts:[]});busy('저장 중...');await saveContent();busy();route()},
  async editFolder(d){const f=data.folders.find(x=>x.id==d.id);const name=await ask('폴더 이름',{val:f.name});if(!name)return;f.name=name;f.desc=(await ask('설명',{val:f.desc||''}))??f.desc;busy('저장 중...');await saveContent();busy();route()},
- async delFolder(d){const f=data.folders.find(x=>x.id==d.id);if(!await sure(`'${f.name}' 폴더와 안의 글 ${f.posts.length}개를 모두 삭제할까요?`))return;busy('삭제 중...');for(const p of f.posts)for(const x of paths(p.blocks))await gdel(x);data.folders=data.folders.filter(x=>x!==f);await saveContent();busy();location.hash='#/';route()},
+  folderCover(d){coverFid=d.id;$('#fcover').click()},
+ async folderCoverPos(d){const f=data.folders.find(x=>x.id==d.id);const v=await posPick(blobs[f.cover.path]||f.cover.path,f.cover.pos);if(!v)return;f.cover.pos=v;busy('저장 중...');await saveContent();busy();route()},
+ async folderCoverDel(d){const f=data.folders.find(x=>x.id==d.id);if(!await sure('대표 사진을 뺄까요?','빼기'))return;busy('저장 중...');await gdel(f.cover.path);delete f.cover;await saveContent();busy();route()},
+ async postPos(d){const f=data.folders.find(x=>x.id==d.f),p=f.posts.find(x=>x.id==d.p),c=p.blocks.find(b=>b.type==='img');if(!c)return note('사진이 있는 글만 위치를 조정할 수 있어요');const src=(await imgSrc(c))||c.blur;const v=await posPick(src,p.thumbPos);if(!v)return;p.thumbPos=v;busy('저장 중...');await saveContent();busy();route()},
+ async delFolder(d){const f=data.folders.find(x=>x.id==d.id);if(!await sure(`'${f.name}' 폴더와 안의 글 ${f.posts.length}개를 모두 삭제할까요?`))return;busy('삭제 중...');if(f.cover)await gdel(f.cover.path);for(const p of f.posts)for(const x of paths(p.blocks))await gdel(x);data.folders=data.folders.filter(x=>x!==f);await saveContent();busy();location.hash='#/';route()},
  newPost(d){edit={fid:d.id,pid:null,title:'',date:new Date().toISOString().slice(0,10),blocks:[],orig:[]};editor()},
  async editPost(d){
   const p=data.folders.find(x=>x.id==d.f).posts.find(x=>x.id==d.p);
@@ -301,6 +313,19 @@ document.addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(!edit||
 $('#file').addEventListener('change',e=>{
  for(const f of e.target.files)edit.blocks.push({type:'img',pending:true,file:f,url:URL.createObjectURL(f),lock:false});
  e.target.value='';editor();
+});
+ let coverFid=null;
+$('#fcover').addEventListener('change',async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  const f=data.folders.find(x=>x.id==coverFid);busy('사진 올리는 중...');
+  const {full}=await prepImg(file),path='images/'+uid()+'.jpg';
+  await gput(path,toB64(full));
+  if(f.cover)await gdel(f.cover.path);
+  blobs[path]=URL.createObjectURL(file);
+  f.cover={path,pos:'50% 50%'};
+  await saveContent();busy();route();
+ }catch(err){busy();await note('오류: '+err.message)}
 });
 window.addEventListener('hashchange',route);
 (async()=>{
