@@ -191,6 +191,33 @@
       {
        "type": "img",
        "enc": true,
+       "path": "images/mxtxl9n5oq1z.enc",
+       "blur": "images/mxtxl9n5oq1z.blur.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "enc": true,
+       "path": "images/mxtxld3laxq1.enc",
+       "blur": "images/mxtxld3laxq1.blur.jpg"
+      },
+      {
+       "type": "img",
+       "enc": true,
+       "path": "images/mxtxlg9b9swl.enc",
+       "blur": "images/mxtxlg9b9swl.blur.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "enc": true,
+       "path": "images/mxtxlj16wuyu.enc",
+       "blur": "images/mxtxlj16wuyu.blur.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "enc": true,
        "path": "images/mxtd7ni9id0h.enc",
        "blur": "images/mxtd7ni9id0h.blur.jpg"
       },
