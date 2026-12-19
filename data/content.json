@@ -80,21 +80,22 @@
       },
       {
        "type": "img",
-       "path": "images/mxtdd717fn6v.jpg"
-      },
-      {
-       "type": "img",
        "path": "images/mxtdd8r667jo.jpg",
-       "side": true
-      },
-      {
-       "type": "img",
-       "path": "images/mxtddcmgwqmu.jpg",
        "side": false
       },
       {
        "type": "img",
+       "path": "images/mxtdd717fn6v.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
        "path": "images/mxtddaq7r630.jpg",
+       "side": false
+      },
+      {
+       "type": "img",
+       "path": "images/mxtddcmgwqmu.jpg",
        "side": true
       },
       {
