@@ -253,7 +253,20 @@
      "blocks": [
       {
        "type": "img",
-       "path": "images/mxtry877ybp0.jpg"
+       "path": "images/mxtte33qkcfl.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxtte4qyaiev.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxtte6sq2n18.jpg",
+       "side": true
+      },
+      {
+       "type": "text",
+       "text": "1"
       }
      ]
     }
