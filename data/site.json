@@ -4,5 +4,16 @@
  "accent": "#496400",
  "footer": "이상한 거 있으면 저한테 꼭 알려주세요~ ㅠㅠ",
  "salt": "it7rXG40lEqqg+LhRX7fFw==",
- "check": "pU4UHDxySax6hfFyaCu/0g8Ek6ysH45C4I+J5XNY"
+ "check": "pU4UHDxySax6hfFyaCu/0g8Ek6ysH45C4I+J5XNY",
+ "intro": {
+  "name": "흠냐냥",
+  "sub": "헐랭",
+  "rows": [
+   {
+    "k": "오!",
+    "v": "되나?"
+   }
+  ],
+  "avatar": "images/mxu0t5frnnd4.jpg"
+ }
 }
