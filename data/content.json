@@ -190,7 +190,11 @@
       }
      ]
     }
-   ]
+   ],
+   "cover": {
+    "path": "images/mxtsprlm8hb1.jpg",
+    "pos": "50% 50%"
+   }
   }
  ]
 }
