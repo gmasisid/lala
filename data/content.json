@@ -270,6 +270,20 @@
       },
       {
        "type": "img",
+       "path": "images/mxttzwmlflry.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "path": "images/mxttzyfgrxmo.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxtu00fcubku.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
        "path": "images/mxttzplia0bl.jpg"
       },
       {
@@ -416,18 +430,6 @@
        "type": "img",
        "path": "images/mxttoie1whz7.jpg",
        "side": true
-      },
-      {
-       "type": "img",
-       "path": "images/mxttzwmlflry.jpg"
-      },
-      {
-       "type": "img",
-       "path": "images/mxttzyfgrxmo.jpg"
-      },
-      {
-       "type": "img",
-       "path": "images/mxtu00fcubku.jpg"
       }
      ],
      "thumbPos": "50% 24%"
