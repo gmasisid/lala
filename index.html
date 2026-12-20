@@ -45,6 +45,7 @@ h1{font-size:1.55rem}h2{font-size:1.6rem;margin-bottom:2px}
 .trio .pic:first-child{grid-row:1/3}
 .pair{aspect-ratio:auto}
 .pair .pic{aspect-ratio:1/1}
+.pair.same .pic{aspect-ratio:var(--ar)}
 .pair .pic img,.trio .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .txt{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
 .txt{white-space:pre-wrap;margin:18px 0;word-break:keep-all;overflow-wrap:anywhere}
@@ -290,15 +291,15 @@ async function postView(fid,pid){
  if(admin)h+=`<div class="bar"><button data-act="editPost" data-f="${f.id}" data-p="${p.id}">수정</button><button data-act="postPos" data-f="${f.id}" data-p="${p.id}">미리보기 위치</button><button class="danger" data-act="delPost" data-f="${f.id}" data-p="${p.id}">삭제</button></div>`;
  const fg=(b,u)=>u?`<figure class="pic" style="margin-inline:0"><img src="${u}" data-act="zoom" data-src="${u}" alt=""></figure>`
    :`<figure class="pic lockbox" data-act="unlock" style="margin-inline:0"><img class="blur" src="${b.blur}" alt=""><span>🔒 눌러서 열기</span></figure>`;
- let run=[];
+ let run=[],rr=[];
  const flush=()=>{
-  const a=run;run=[];
+  const a=run,q=rr;run=[];rr=[];
   if(a.length===3)h+=`<div class="trio">${a[0]}${a[1]}${a[2]}</div>`;
-  else if(a.length===2)h+=`<div class="pair">${a[0]}${a[1]}</div>`;
+  else if(a.length===2){const same=Math.abs(q[0]-q[1])<0.05;h+=`<div class="pair${same?' same':''}" style="--ar:${q[0]}">${a[0]}${a[1]}</div>`}
   else if(a.length===1)h+=a[0];
  };
  for(const b of p.blocks){
-  if(b.type==='img'){const u=await imgSrc(b);const fig=fg(b,u);if(b.side&&run.length&&run.length<3)run.push(fig);else{flush();run=[fig]}}
+  if(b.type==='img'){const u=await imgSrc(b);const fig=fg(b,u);const r=await ratio(u||b.blur);if(b.side&&run.length&&run.length<3){run.push(fig);rr.push(r)}else{flush();run=[fig];rr=[r]}}
   else{
    flush();
    h+=b.enc?(key?`<p class="txt">${esc(await decText(b))}</p>`:`<div class="txtlock lockbox" data-act="unlock">🔒 잠긴 글 · 눌러서 비밀번호 입력</div>`):`<p class="txt">${esc(b.text)}</p>`;
