@@ -21,6 +21,38 @@
       {
        "type": "text",
        "text": "태프\n\n[외형] male, solo, 0.5::tan::, black hair, buzz cut, black cap, blue eyes, narrowed eyes, 1.7::broad shoulder::, muscular, 1::black silhouette, face in black shadow, shadowed::, scar on arm, scar on mouth, cross scar on cheek\n\n[옷] black tactical gear, black short sleeves shirts, black scarf"
+      },
+      {
+       "type": "img",
+       "path": "images/mxv9t44lebd7.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxv9t66rel25.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "path": "images/mxv9t7t4g8h3.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxv9t9oyjl8w.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "path": "images/mxv9tbmk9bk5.jpg",
+       "side": true
+      },
+      {
+       "type": "img",
+       "path": "images/mxv9tdlpyyff.jpg"
+      },
+      {
+       "type": "img",
+       "path": "images/mxv9tfgtgifw.jpg",
+       "side": true
       }
      ]
     },
