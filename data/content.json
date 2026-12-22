@@ -525,7 +525,14 @@
    "id": "mxyicuoqmfaz",
    "name": "구도 프롬",
    "desc": "",
-   "posts": []
+   "posts": [
+    {
+     "id": "mxyid960y2ul",
+     "title": "구도",
+     "date": "2026-12-22",
+     "blocks": []
+    }
+   ]
   }
  ]
 }
