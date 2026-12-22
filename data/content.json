@@ -65,11 +65,12 @@
       },
       {
        "type": "img",
-       "path": "images/mxylctxqm3cs.jpg"
+       "path": "images/mxylcw1di1tb.jpg",
+       "side": false
       },
       {
        "type": "img",
-       "path": "images/mxylcw1di1tb.jpg",
+       "path": "images/mxylctxqm3cs.jpg",
        "side": true
       }
      ]
