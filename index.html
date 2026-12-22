@@ -457,5 +457,86 @@ window.addEventListener('hashchange',route);
  await load();chrome();route();
 })();
 </script>
+ <style>
+#zoom{display:flex;overflow:auto;align-items:stretch;justify-content:flex-start;cursor:default}
+#zoom img{margin:auto;cursor:zoom-in;flex:none}
+#zoom.big img{max-width:none;max-height:none;width:250%;cursor:zoom-out}
+#zoom button{position:fixed;background:rgba(0,0,0,.55);color:#fff;border-color:rgba(255,255,255,.4);width:42px;height:42px;padding:0;border-radius:50%}
+#zx{top:calc(12px + env(safe-area-inset-top,0px));right:12px}
+#zp{left:8px;top:50%}#zn{right:8px;top:50%}
+#top{display:none;position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:46px;height:46px;padding:0;border-radius:50%;z-index:10;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.fb{font-weight:700;-webkit-text-stroke:.035em currentColor}
+.fs{font-size:.82rem}.fl{font-size:1.25rem}.fx{font-size:1.6rem}
+.fmt{display:flex;gap:6px;flex-wrap:wrap}
+.prev{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 2px;border-top:1px dashed var(--line);margin:6px 0}
+</style>
+<script>
+/* 사진 크게 보기: 누구나 가능 (잠긴 사진은 비밀번호로 연 뒤) */
+const closeZoom=()=>document.getElementById('zoom')?.remove();
+acts.zoom=d=>{
+ closeZoom();
+ const list=[...document.querySelectorAll('#m [data-act=zoom]')].map(e=>e.dataset.src);
+ let i=Math.max(0,list.indexOf(d.src)),x=null;
+ const z=document.createElement('div');z.id='zoom';
+ z.innerHTML='<img alt=""><button id="zx" aria-label="닫기">✕</button>'+(list.length>1?'<button id="zp" aria-label="이전">‹</button><button id="zn" aria-label="다음">›</button>':'');
+ const im=z.querySelector('img');
+ const show=n=>{i=(n+list.length)%list.length;z.classList.remove('big');im.src=list[i];z.scrollTo(0,0)};
+ z.onclick=e=>{
+  if(e.target===im){z.classList.toggle('big');return}
+  if(e.target.id==='zp')return show(i-1);
+  if(e.target.id==='zn')return show(i+1);
+  z.remove();
+ };
+ z.ontouchstart=e=>{x=e.touches.length===1?e.touches[0].clientX:null};
+ z.ontouchend=e=>{if(x===null||z.classList.contains('big')||list.length<2)return;const m=e.changedTouches[0].clientX-x;if(Math.abs(m)>60)show(i+(m<0?1:-1))};
+ document.body.append(z);show(i);
+};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
+addEventListener('hashchange',closeZoom);
+
+/* 맨 위로 버튼 */
+const topBtn=document.createElement('button');
+topBtn.id='top';topBtn.textContent='↑';topBtn.setAttribute('aria-label','맨 위로');
+topBtn.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+document.body.append(topBtn);
+addEventListener('scroll',()=>{topBtn.style.display=scrollY>400?'block':'none'},{passive:true});
+
+/* 글 꾸미기 */
+const fmt=h=>h.replace(/\*\*([\s\S]+?)\*\*/g,'<span class="fb">$1</span>')
+ .replace(/\[작게\]([\s\S]*?)\[\/작게\]/g,'<span class="fs">$1</span>')
+ .replace(/\[크게\]([\s\S]*?)\[\/크게\]/g,'<span class="fl">$1</span>')
+ .replace(/\[아주크게\]([\s\S]*?)\[\/아주크게\]/g,'<span class="fx">$1</span>');
+
+const oldPostView=postView;
+postView=async(a,b)=>{await oldPostView(a,b);document.querySelectorAll('#m p.txt').forEach(p=>p.innerHTML=fmt(p.innerHTML))};
+
+const oldEditor=editor;
+editor=()=>{
+ oldEditor();
+ document.querySelectorAll('textarea[data-k=text]').forEach(t=>{
+  t.insertAdjacentHTML('beforebegin','<div class="fmt">'+['굵게','작게','보통','크게','아주크게'].map(n=>`<button type="button" data-fmt="${n}">${n}</button>`).join('')+'</div>');
+  t.insertAdjacentHTML('afterend','<div class="prev">'+fmt(esc(t.value))+'</div>');
+ });
+};
+document.addEventListener('input',e=>{if(e.target.matches('textarea[data-k=text]'))e.target.nextElementSibling.innerHTML=fmt(esc(e.target.value))});
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-fmt]');if(!btn)return;
+ const t=btn.closest('.blk').querySelector('textarea'),n=btn.dataset.fmt;
+ let s=t.selectionStart,end=t.selectionEnd;
+ if(s===end){s=0;end=t.value.length}
+ let sel=t.value.slice(s,end);
+ if(!sel)return;
+ if(n==='굵게')sel=sel.includes('**')?sel.replaceAll('**',''):'**'+sel+'**';
+ else{
+  /* 선택 바로 바깥의 크기 표시도 같이 교체 */
+  const open=t.value.slice(0,s).match(/\[(작게|크게|아주크게)\]$/);
+  if(open&&t.value.slice(end).startsWith('[/'+open[1]+']')){s-=open[0].length;end+=open[0].length+1}
+  sel=sel.replace(/\[\/?(작게|크게|아주크게)\]/g,'');
+  if(n!=='보통')sel=`[${n}]${sel}[/${n}]`;
+ }
+ t.setRangeText(sel,s,end,'select');
+ t.dispatchEvent(new Event('input',{bubbles:true}));
+});
+</script>
 </body>
 </html>
