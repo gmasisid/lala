@@ -30,5 +30,11 @@
   "banner": "images/mxu32mlud87y.jpg",
   "bannerPos": "50% 0%",
   "avatarPos": "50% 0%"
- }
+ },
+ "songs": [
+  {
+   "yt": "dcDmiUuQb6o",
+   "name": "흠냐냥"
+  }
+ ]
 }
