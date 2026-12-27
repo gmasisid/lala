@@ -959,5 +959,56 @@ for(const name of ['folderCoverPos','postPos']){
 <style>
 #pl input[type=range],#dlg input[type=range]{accent-color:var(--accent)}
 </style>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Gowun+Batang&family=Noto+Sans+KR:wght@300;400;500&display=swap");
+:root{color-scheme:light;--bg:#fbf8e9;--fg:#26301d;--mut:#6f755f;--card:#fffdf4;--line:#e4dfc6;
+ --serif:"Cormorant Garamond","Gowun Batang",serif}
+body{font:300 15px/1.8 "Noto Sans KR",sans-serif}
+h1,h2,#dlg b,.iname,.card b{font-family:var(--serif);font-weight:400;letter-spacing:.01em}
+header,main,footer{max-width:900px}
+
+/* 상단: 큰 녹색 배너. 저장소에 hero.jpg를 올리면 사진이 깔려요 */
+header{margin:14px auto 28px;padding:64px 22px 48px;border-radius:28px;text-align:center;color:#fbf8e9;
+ background:linear-gradient(rgba(10,20,5,.25),rgba(10,20,5,.45)),url("hero.jpg") center/cover,var(--accent)}
+@media(max-width:928px){header{margin-inline:12px}}
+.hd{flex-direction:column-reverse;align-items:center;gap:26px}
+h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.25}
+header .sub{color:#ece9d4}
+header button,header button.pri{background:#f6f2dc;border-color:#f6f2dc;color:#26301d;font-weight:400;padding:5px 18px}
+
+h2{font-size:2.3rem;text-align:center;color:var(--accent)}
+h2+.sub{text-align:center;margin-bottom:28px}
+.crumb{text-align:center}
+
+/* 목록 카드 */
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(220px,44%),1fr));gap:22px}
+.card{border:0;border-radius:18px;box-shadow:none;text-align:center}
+.card:hover{box-shadow:0 8px 24px rgba(40,60,20,.16)}
+.cover{aspect-ratio:3/4}
+.card .cover{border:0}
+.card b{font-size:1.35rem;color:var(--accent)}
+.card small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mv{justify-content:center}
+.add{border:1px dashed var(--accent);border-radius:18px;font-weight:400}
+
+/* 글, 버튼, 창 */
+.txt{border:0;border-radius:18px;padding:22px 24px}
+.pic,.vid{border-radius:18px}
+button{border-width:1px;border-radius:999px;padding:6px 16px}
+button.pri{font-weight:400}
+.in,textarea{border-radius:14px}
+.blk,#pl,#dlg .box{border-radius:22px}
+.ibox{border:0;border-radius:28px}
+.ibanner{height:240px}
+.iname{font-size:2.4rem}
+.itab td:first-child{font-weight:500}
+footer{text-align:center}
+#pl input[type=range],#dlg input[type=range]{accent-color:var(--accent)}
+</style>
+<style>
+body{font:16px/1.75 "Griun",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+h1,h2,#dlg b,.iname,.card b{font-family:"Griun",serif}
+button.pri,header button,.add{font-weight:700}
+</style>
 </body>
 </html>
