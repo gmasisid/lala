@@ -843,5 +843,22 @@ new MutationObserver(()=>m.querySelectorAll('[data-act=bgm]').forEach(b=>{
 const prevIntro=introView;
 introView=()=>{prevIntro();sync()};
 </script>
+<script>
+const vol=document.createElement('input');
+vol.type='range';vol.min=0;vol.max=100;
+vol.setAttribute('aria-label','음량');
+vol.style.cssText='display:block;width:90%;margin:6px auto 0';
+try{vol.value=localStorage.getItem('bk_vol')??70}catch{vol.value=70}
+pl.querySelector('.bar').before(vol);
+const setVol=()=>{
+ au.volume=vol.value/100;
+ if(ready)yt.setVolume(+vol.value);
+ try{localStorage.setItem('bk_vol',vol.value)}catch{}
+};
+vol.oninput=setVol;
+const volCue=cue;
+cue=()=>{volCue();setVol()};
+setVol();
+</script>
 </body>
 </html>
