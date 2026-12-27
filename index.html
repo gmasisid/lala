@@ -1018,15 +1018,7 @@ header .sub{color:var(--mut)}
 header button,header button.pri{background:none;border-color:var(--line);color:var(--mut);font-size:.8rem;padding:3px 12px}
 .hd{gap:14px}
 
-/* 플레이어: 작게 */
-#pl{width:162px}
-#pl div:has(>img),#pl img,#pl>video{width:160px!important}
-#pl img{height:145px!important}
-#pl input[type=range]{width:85%!important}
-#pl .bar{gap:4px}
-#pl .bar button{padding:4px 11px}
-/* 유튜브 곡일 때는 원래 크기 */
-#pl:has(#pyt[style*="block"]){width:222px}
-</style>
+/* 플레이어: 사진 높이만 줄이기 */
+#pl img,#pl>video{height:110px!important;object-fit:cover}
 </body>
 </html>
