@@ -698,5 +698,96 @@ lib.src='https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js'
 lib.onload=()=>{if(!edit&&document.querySelector('.grid'))route()};
 document.head.append(lib);
 </script>
+ <style>
+#bgmBtn{display:none!important}
+#top{right:auto;left:16px}
+footer{padding-bottom:300px}
+#pl{display:none;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:222px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;z-index:15;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#pyt{width:220px;height:200px}
+#pl .n{padding:8px 10px 0;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pl .bar{justify-content:center;margin:6px 0 8px;gap:6px}
+</style>
+<script>
+const pl=document.createElement('div');pl.id='pl';
+pl.innerHTML='<div id="pyt"><div id="ytp"></div></div><div class="n"></div><div class="bar"><button data-pl="prev" aria-label="이전 곡">⏮</button><button data-pl="toggle" aria-label="재생/정지">▶</button><button data-pl="next" aria-label="다음 곡">⏭</button><button data-pl="del" class="danger" aria-label="이 곡 빼기">✕</button></div>';
+document.body.append(pl);
+au.loop=false;
+let songs=[],owner=null,n=0,sig='',stop=false,yt=null,ready=false,on=false;
+const listOf=t=>t?[...(t.bgm?[{path:t.bgm,name:'음악'}]:[]),...(t.songs||[])]:[];
+const icon=p=>{on=p;pl.querySelector('[data-pl=toggle]').textContent=p?'⏸':'▶'};
+au.onplay=()=>icon(true);au.onpause=()=>{if(!songs[n]?.yt)icon(false)};au.onended=()=>go(1);
+function cue(){
+ const s=songs[n];au.pause();if(ready)yt.stopVideo();icon(false);
+ pl.style.display=s?'block':'none';if(!s)return;
+ pl.querySelector('#pyt').style.display=s.yt?'block':'none';
+ pl.querySelector('.n').textContent=s.name;
+ pl.querySelector('[data-pl=del]').style.display=admin?'':'none';
+ if(s.yt){if(ready)stop?yt.cueVideoById(s.yt):yt.loadVideoById(s.yt)}
+ else{au.src=blobs[s.path]||s.path;if(!stop)au.play().catch(()=>{})}
+}
+const go=d=>{if(!songs.length)return;n=(n+d+songs.length)%songs.length;cue()};
+const start=()=>{const s=songs[n];if(!s)return;if(!s.yt)au.play().catch(()=>{});else if(ready)yt.playVideo()};
+const halt=()=>{au.pause();if(ready)yt.pauseVideo()};
+sync=()=>{
+ const {f,p}=here();
+ owner=[p,f,site].find(t=>listOf(t).length)||null;
+ const list=listOf(owner),k=list.map(s=>s.yt||s.path).join();
+ if(k!==sig){sig=k;songs=list;n=0;cue()}
+};
+pl.onclick=e=>{
+ e.stopPropagation();
+ const a=e.target.dataset.pl;
+ if(a==='prev')go(-1);
+ if(a==='next')go(1);
+ if(a==='toggle'){stop=on;on?halt():start()}
+ if(a==='del')removeSong();
+};
+async function removeSong(){
+ const t=owner,s=songs[n];if(!await sure('지금 곡을 뺄까요?','빼기'))return;
+ queue(async()=>{
+  if(s.path&&t.bgm===s.path)delete t.bgm;else t.songs=t.songs.filter(x=>x!==s);
+  await keep(t);if(s.path)await gdel(s.path);route();sync();
+ });
+}
+document.addEventListener('click',()=>{if(!stop&&!on&&!vid)start()});
+document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')halt()},true);
+document.addEventListener('pause',e=>{if(e.target.tagName==='VIDEO'&&!stop)start()},true);
+
+/* 곡 추가: 유튜브 링크 또는 파일 */
+acts.bgm=async d=>{
+ const link=await ask('곡 추가',{msg:'유튜브 링크를 붙여넣으세요.\n파일을 올리려면 비워두고 확인',ph:'https://youtu.be/...'});
+ if(link===null)return;
+ const t=target(d);let s,file;
+ if(link.trim()){
+  const id=link.match(/(?:youtu\.be\/|[?&]v=|shorts\/|live\/|embed\/)([\w-]{11})/)?.[1];
+  if(!id)return note('유튜브 링크를 확인해 주세요');
+  const name=await ask('곡 제목',{val:'유튜브 음악'});if(name===null)return;
+  s={yt:id,name};
+ }else{file=await pick('audio/*');if(!file)return}
+ queue(async()=>{
+  if(file)s={path:await upload(file,'media'),name:file.name.replace(/\.\w+$/,'')};
+  (t.songs=t.songs||[]).push(s);await keep(t);route();sync();
+ });
+};
+
+/* 글·폴더 삭제 때 곡 파일 정리 */
+for(const name of ['delPost','delFolder']){
+ const old=acts[name];
+ acts[name]=async d=>{
+  const t=name==='delPost'?target(d):data.folders.find(x=>x.id==d.id);
+  const files=[t,...(t.posts||[])].flatMap(x=>(x.songs||[]).map(s=>s.path)).filter(Boolean);
+  await old(d);
+  if(!data.folders.some(f=>f===t||f.posts.includes(t)))for(const x of files)await gdel(x);
+ };
+}
+
+window.onYouTubeIframeAPIReady=()=>{
+ yt=new YT.Player('ytp',{width:220,height:200,playerVars:{playsinline:1},events:{
+  onReady:()=>{ready=true;if(songs[n]?.yt)cue()},
+  onStateChange:e=>{if(!songs[n]?.yt)return;if(e.data===1)icon(true);if(e.data===2||e.data===5)icon(false);if(e.data===0){stop=false;go(1)}}
+ }});
+};
+const api_yt=document.createElement('script');api_yt.src='https://www.youtube.com/iframe_api';document.head.append(api_yt);
+</script>
 </body>
 </html>
