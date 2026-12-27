@@ -808,5 +808,36 @@ au.addEventListener('play',()=>{if(bv.src){match();bv.play().catch(()=>{})}});
 au.addEventListener('pause',()=>bv.pause());
 au.addEventListener('timeupdate',match);
 </script>
+<script>
+const addSong=acts.bgm;
+acts.bgm=d=>{
+ const t=target(d),list=listOf(t).map(s=>({...s})),gone=[];
+ if(!list.length)return addSong(d);
+ const box=document.createElement('div');box.id='dlg';
+ const draw=()=>{box.innerHTML='<div class="box" style="max-height:80vh;overflow:auto"><b>음악 편집</b>'+list.map((s,i)=>`<input class="in" data-i="${i}" value="${esc(s.name)}"><div class="bar" style="margin:0 0 10px"><button data-s="up" data-i="${i}">▲</button><button data-s="down" data-i="${i}">▼</button><button class="danger" data-s="del" data-i="${i}">삭제</button></div>`).join('')+'<button data-s="add">+ 곡 추가</button><div class="bar"><button data-s="no">취소</button><button class="pri" data-s="ok">저장</button></div></div>'};
+ const save=()=>queue(async()=>{
+  t.songs=list;delete t.bgm;await keep(t);
+  for(const p of gone)await gdel(p);
+  sig='';route();sync();
+ });
+ box.oninput=e=>{list[e.target.dataset.i].name=e.target.value};
+ box.onclick=e=>{
+  e.stopPropagation();
+  const a=e.target.dataset.s,i=+e.target.dataset.i;
+  if(a==='up'&&i>0){[list[i-1],list[i]]=[list[i],list[i-1]];draw()}
+  if(a==='down'&&i<list.length-1){[list[i+1],list[i]]=[list[i],list[i+1]];draw()}
+  if(a==='del'){const [s]=list.splice(i,1);if(s.path)gone.push(s.path);draw()}
+  if(a==='no')box.remove();
+  if(a==='ok'){box.remove();save()}
+  if(a==='add'){box.remove();save();addSong(d)}
+ };
+ draw();document.body.append(box);
+};
+/* 버튼 이름을 '편집'으로 */
+new MutationObserver(()=>m.querySelectorAll('[data-act=bgm]').forEach(b=>{
+ const name=b.textContent.replace('넣기','편집');
+ if(name!==b.textContent)b.textContent=name;
+})).observe(m,{childList:true,subtree:true});
+</script>
 </body>
 </html>
