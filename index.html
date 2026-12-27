@@ -593,5 +593,110 @@ acts.zoom=d=>{
  document.body.append(z);show(i);
 };
 </script>
+<style>
+.vid{display:block;width:100%;max-height:80vh;margin:18px 0;border-radius:8px}
+#bgmBtn{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));border-radius:20px;z-index:10}
+.grip{margin-right:auto;cursor:grab;touch-action:none;color:var(--mut);padding:4px 10px;user-select:none}
+.grid .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+</style>
+<script>
+/* 배경음악: 글 > 폴더 > 전체 순서로 적용 */
+const au=new Audio();au.loop=true;
+let track='',off=false,vid=false;
+const bb=document.createElement('button');bb.id='bgmBtn';document.body.append(bb);
+const mark=()=>{bb.style.display=track?'block':'none';bb.textContent=au.paused?'♪ 재생':'♪ 끄기'};
+au.onplay=au.onpause=mark;
+const play=()=>{if(track&&!off&&!vid)au.play().catch(mark)};
+const here=()=>{const p=location.hash.split('/'),f=(p[1]==='f'||p[1]==='p')&&data.folders.find(x=>x.id==p[2]);return{f,p:f&&p[1]==='p'&&f.posts.find(x=>x.id==p[3])}};
+function sync(){
+ const {f,p}=here(),t=p?.bgm||f?.bgm||site.bgm||'';
+ if(t!==track){track=t;au.pause();if(t){au.src=blobs[t]||t;play()}}
+ mark();
+}
+addEventListener('hashchange',()=>{vid=false;sync();play()});
+bb.onclick=e=>{e.stopPropagation();off=!au.paused;off?au.pause():play()};
+document.addEventListener('click',()=>{if(au.paused)play()});
+document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO'){vid=true;au.pause()}},true);
+document.addEventListener('pause',e=>{if(e.target.tagName==='VIDEO'){vid=false;play()}},true);
+
+/* 파일 고르기 */
+const pick=accept=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>{const f=i.files[0];if(f&&f.size>25e6){note('25MB 이하 파일만 올릴 수 있어요');return}r(f)};i.click()});
+const upload=async(file,dir)=>{const path=dir+'/'+uid()+'.'+file.name.split('.').pop().toLowerCase();await gput(path,toB64(new Uint8Array(await file.arrayBuffer())));blobs[path]=URL.createObjectURL(file);return path};
+
+/* 저장은 한 번에 하나씩 */
+let q=Promise.resolve();
+const queue=fn=>q=q.then(async()=>{busy('저장 중...');await fn();busy()}).catch(e=>{busy();note('저장 실패: '+e.message)});
+
+const target=d=>{const f=d.f&&data.folders.find(x=>x.id==d.f);return d.p?f.posts.find(x=>x.id==d.p):f||site};
+const keep=t=>t===site?putJson('data/site.json',site):saveContent();
+acts.bgm=async d=>{const file=await pick('audio/*');if(!file)return;const t=target(d),old=t.bgm;queue(async()=>{t.bgm=await upload(file,'media');await keep(t);if(old)await gdel(old);route();sync()})};
+acts.bgmDel=async d=>{const t=target(d),old=t.bgm;queue(async()=>{delete t.bgm;await keep(t);await gdel(old);route();sync()})};
+const musicBar=(label,t,attr)=>{if(admin)m.insertAdjacentHTML('afterbegin',`<div class="bar"><button data-act="bgm" ${attr}>♪ ${label} ${t.bgm?'변경':'넣기'}</button>${t.bgm?`<button data-act="bgmDel" ${attr}>음악 빼기</button>`:''}</div>`)};
+
+/* 글·폴더 삭제 때 음악·동영상 파일도 정리 */
+const vids=bs=>bs.filter(b=>b.type==='video'&&b.path).map(b=>b.path);
+for(const name of ['delPost','delFolder']){
+ const old=acts[name];
+ acts[name]=async d=>{
+  const t=name==='delPost'?target(d):data.folders.find(x=>x.id==d.id);
+  const files=(t.posts||[t]).flatMap(p=>[p.bgm,...vids(p.blocks)]).concat(t.bgm).filter(Boolean);
+  await old(d);
+  const alive=data.folders.some(f=>f===t||f.posts.includes(t));
+  if(!alive)for(const x of new Set(files))await gdel(x);
+ };
+}
+
+/* 동영상 */
+acts.addVid=async()=>{const file=await pick('video/mp4,video/webm,video/quicktime');if(!file)return;edit.blocks.push({type:'video',pending:true,file,url:URL.createObjectURL(file)});editor()};
+const oldSave=acts.save;
+acts.save=async()=>{
+ if(edit.title.trim()){
+  busy('동영상 올리는 중...');
+  for(const [i,b] of edit.blocks.entries())if(b.type==='video'&&b.pending)edit.blocks[i]={type:'video',path:await upload(b.file,'media')};
+  busy();
+ }
+ const e=edit;
+ await oldSave();
+ if(!edit&&e.orig){const now=vids(e.blocks);for(const x of vids(e.orig))if(!now.includes(x))await gdel(x)}
+};
+
+/* 끌어서 순서 바꾸기 */
+const sortable=(el,o)=>{if(window.Sortable&&admin)Sortable.create(el,{animation:150,delay:250,delayOnTouchOnly:true,...o})};
+const sortCards=(el,list,after)=>sortable(el,{draggable:'.card:not(.add)',filter:'.mv',preventOnFilter:false,onEnd:e=>{
+ if(e.oldDraggableIndex===e.newDraggableIndex)return;
+ list.splice(e.newDraggableIndex,0,...list.splice(e.oldDraggableIndex,1));
+ queue(async()=>{await saveContent();after()});
+}});
+let sm=null;
+const prevEditor=editor;
+editor=()=>{
+ const y=scrollY;prevEditor();
+ m.querySelectorAll('.blk').forEach(el=>{
+  const b=edit.blocks[el.querySelector('[data-act=rm]').dataset.i];
+  if(b.type!=='video')return;
+  el.querySelectorAll('label,br').forEach(x=>x.remove());
+  el.querySelector('.pic').outerHTML=`<video class="vid" controls playsinline src="${b.url||blobs[b.path]||b.path}"></video>`;
+ });
+ m.querySelectorAll('.blk .ctl').forEach(c=>c.insertAdjacentHTML('afterbegin','<span class="grip">⠿ 끌어서 이동</span>'));
+ m.querySelector('[data-act=addImg]').insertAdjacentHTML('afterend','<button data-act="addVid">+ 동영상 추가</button>');
+ sm?.destroy?.();
+ if(window.Sortable)sm=Sortable.create(m,{draggable:'.blk',handle:'.grip',animation:150,onEnd:()=>{
+  edit.blocks=[...m.querySelectorAll('.blk [data-act=rm]')].map(b=>edit.blocks[b.dataset.i]);editor();
+ }});
+ scrollTo(0,y);
+};
+const off_m=()=>{sm?.destroy?.();sm=null};
+const prevHome=home,prevFolder=folderView,prevPost=postView;
+home=()=>{off_m();prevHome();sortCards(m.querySelector('.grid'),data.folders,route);musicBar('전체 음악',site,'');sync()};
+folderView=async id=>{off_m();await prevFolder(id);const f=data.folders.find(x=>x.id==id);if(!f)return;sortCards($('#g'),f.posts,route);musicBar('이 폴더 음악',f,`data-f="${f.id}"`);sync()};
+postView=async(a,b)=>{off_m();await prevPost(a,b);const p=data.folders.find(x=>x.id==a)?.posts.find(x=>x.id==b);if(!p)return;
+ const slots=m.querySelectorAll('p.txt,.txtlock');
+ p.blocks.filter(b=>b.type!=='img').forEach((b,i)=>{if(b.type==='video')slots[i].outerHTML=`<video class="vid" controls playsinline preload="metadata" src="${blobs[b.path]||b.path}"></video>`});
+ musicBar('이 글 음악',p,`data-f="${a}" data-p="${b}"`);sync()};
+const lib=document.createElement('script');
+lib.src='https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js';
+lib.onload=()=>{if(!edit&&document.querySelector('.grid'))route()};
+document.head.append(lib);
+</script>
 </body>
 </html>
