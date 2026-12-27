@@ -1010,5 +1010,23 @@ body{font:16px/1.75 "Griun",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",s
 h1,h2,#dlg b,.iname,.card b{font-family:"Griun",serif}
 button.pri,header button,.add{font-weight:700}
 </style>
+<style>
+/* 상단: 상자 없이 글씨만 */
+header{background:none;margin-bottom:0;padding:40px 18px 8px;color:var(--fg)}
+h1{color:var(--accent)}
+header .sub{color:var(--mut)}
+header button,header button.pri{background:none;border-color:var(--line);color:var(--mut);font-size:.8rem;padding:3px 12px}
+.hd{gap:14px}
+
+/* 플레이어: 작게 */
+#pl{width:162px}
+#pl div:has(>img),#pl img,#pl>video{width:160px!important}
+#pl img{height:145px!important}
+#pl input[type=range]{width:85%!important}
+#pl .bar{gap:4px}
+#pl .bar button{padding:4px 11px}
+/* 유튜브 곡일 때는 원래 크기 */
+#pl:has(#pyt[style*="block"]){width:222px}
+</style>
 </body>
 </html>
