@@ -1017,8 +1017,12 @@ h1{color:var(--accent)}
 header .sub{color:var(--mut)}
 header button,header button.pri{background:none;border-color:var(--line);color:var(--mut);font-size:.8rem;padding:3px 12px}
 .hd{gap:14px}
-
 /* 플레이어: 사진 높이만 줄이기 */
 #pl img,#pl>video{height:110px!important;object-fit:cover}
+<style>
+@media (hover:none) and (pointer:coarse){
+ #pl>input[type=range]{display:none!important}
+}
+</style>
 </body>
 </html>
