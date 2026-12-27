@@ -839,5 +839,9 @@ new MutationObserver(()=>m.querySelectorAll('[data-act=bgm]').forEach(b=>{
  if(name!==b.textContent)b.textContent=name;
 })).observe(m,{childList:true,subtree:true});
 </script>
+<script>
+const prevIntro=introView;
+introView=()=>{prevIntro();sync()};
+</script>
 </body>
 </html>
