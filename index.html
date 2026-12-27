@@ -929,5 +929,32 @@ fitBtn.onclick=e=>{
 };
 showFit();
 </script>
+<script>
+const zoomPick=(src,pos)=>new Promise(res=>{
+ const [x,y]=(pos||'50% 50%').split(' ').map(parseFloat);
+ const z=(pos?.match(/scale\(([\d.]+)\)/)?.[1]||1)*100;
+ const d=document.createElement('div');d.id='dlg';
+ d.innerHTML='<div class="box"><b>미리보기 조절</b><div class="cover" style="border-radius:8px;margin:8px 0"><img></div>'+
+  [['좌우',0,100,x],['상하',0,100,y],['확대',100,300,z]].map(([l,a,b,v])=>`<label>${l}</label><input type="range" min="${a}" max="${b}" value="${v}">`).join('')+
+  '<div class="bar"><button data-n>취소</button><button class="pri" data-y>확인</button></div></div>';
+ const img=d.querySelector('img');img.src=src;
+ const value=()=>{
+  const [a,b,c]=[...d.querySelectorAll('input')].map(i=>+i.value),at=a+'% '+b+'%';
+  return c>100?`${at};transform:scale(${c/100});transform-origin:${at}`:at;
+ };
+ const draw=()=>{img.style.cssText='object-position:'+value()};
+ d.oninput=draw;draw();
+ d.querySelector('[data-y]').onclick=()=>{const v=value();d.remove();res(v)};
+ d.querySelector('[data-n]').onclick=()=>{d.remove();res(null)};
+ document.body.append(d);
+});
+for(const name of ['folderCoverPos','postPos']){
+ const open=acts[name];
+ acts[name]=async d=>{
+  const basic=posPick;posPick=zoomPick;
+  try{await open(d)}finally{posPick=basic}
+ };
+}
+</script>
 </body>
 </html>
