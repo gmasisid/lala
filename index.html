@@ -620,7 +620,7 @@ document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO'){vid=true;au.
 document.addEventListener('pause',e=>{if(e.target.tagName==='VIDEO'){vid=false;play()}},true);
 
 /* 파일 고르기 */
-const pick=accept=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>{const f=i.files[0];if(f&&f.size>50e6){note('50MB 이하 파일만 올릴 수 있어요')return}r(f)};i.click()});
+const pick=accept=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>{const f=i.files[0];if(f&&f.size>50e6){note('50MB 이하 파일만 올릴 수 있어요');return}r(f)};i.click()});
 const upload=async(file,dir)=>{const path=dir+'/'+uid()+'.'+file.name.split('.').pop().toLowerCase();await gput(path,toB64(new Uint8Array(await file.arrayBuffer())));blobs[path]=URL.createObjectURL(file);return path};
 
 /* 저장은 한 번에 하나씩 */
