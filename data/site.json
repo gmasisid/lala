@@ -31,5 +31,10 @@
   "bannerPos": "50% 0%",
   "avatarPos": "50% 0%"
  },
- "songs": []
+ "songs": [
+  {
+   "path": "media/my5yo7m4g1gj.wav",
+   "name": "music-box"
+  }
+ ]
 }
