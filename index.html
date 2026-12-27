@@ -789,5 +789,24 @@ window.onYouTubeIframeAPIReady=()=>{
 };
 const api_yt=document.createElement('script');api_yt.src='https://www.youtube.com/iframe_api';document.head.append(api_yt);
 </script>
+<script>
+const bv=document.createElement('video');
+bv.muted=true;bv.playsInline=true;
+bv.style.cssText='display:none;width:220px;background:#000';
+pl.prepend(bv);
+/* 이 화면용 영상은 배경음악을 멈추지 않게 */
+for(const t of ['play','pause'])addEventListener(t,e=>{if(e.target===bv)e.stopPropagation()},true);
+const prevCue=cue;
+cue=()=>{
+ prevCue();
+ const s=songs[n],isVid=!!s?.path&&/\.mp4$/i.test(s.path);
+ bv.style.display=isVid?'block':'none';
+ if(isVid)bv.src=blobs[s.path]||s.path;else{bv.pause();bv.removeAttribute('src')}
+};
+const match=()=>{if(bv.src&&Math.abs(bv.currentTime-au.currentTime)>.3)bv.currentTime=au.currentTime};
+au.addEventListener('play',()=>{if(bv.src){match();bv.play().catch(()=>{})}});
+au.addEventListener('pause',()=>bv.pause());
+au.addEventListener('timeupdate',match);
+</script>
 </body>
 </html>
