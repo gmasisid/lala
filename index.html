@@ -890,5 +890,44 @@ const artCue=cue;
 cue=()=>{artCue();showArt()};
 showArt();
 </script>
+<script>
+const frame=document.createElement('div');
+frame.style.cssText='width:220px;overflow:hidden';
+art.before(frame);frame.append(art);
+const fitBtn=document.createElement('button');
+fitBtn.textContent='사진 조절';
+fitBtn.style.cssText='display:none;margin:0 auto 8px';
+pl.append(fitBtn);
+const applyFit=(img,v={x:50,y:50,z:100})=>{
+ const at=v.x+'% '+v.y+'%';
+ img.style.objectPosition=at;img.style.transformOrigin=at;
+ img.style.transform=`scale(${v.z/100})`;
+};
+const showFit=()=>{
+ const s=songs[n];
+ applyFit(art,s?.fit);
+ fitBtn.style.display=admin&&s?.cover?'block':'none';
+};
+art.addEventListener('load',showFit);
+const fitCue=cue;
+cue=()=>{fitCue();showFit()};
+fitBtn.onclick=e=>{
+ e.stopPropagation();
+ const t=owner,s=songs[n],v={x:50,y:50,z:100,...s.fit};
+ const d=document.createElement('div');d.id='dlg';
+ d.innerHTML='<div class="box"><b>사진 조절</b><div style="width:220px;height:200px;overflow:hidden;margin:8px auto"><img style="width:100%;height:100%;object-fit:cover"></div>'+
+  [['x','좌우',0,100],['y','상하',0,100],['z','확대',100,300]].map(([k,l,a,b])=>`<label>${l}</label><input type="range" data-k2="${k}" min="${a}" max="${b}" value="${v[k]}">`).join('')+
+  '<div class="bar"><button data-n>취소</button><button class="pri" data-y>저장</button></div></div>';
+ const img=d.querySelector('img');img.src=art.src;applyFit(img,v);
+ d.oninput=e=>{v[e.target.dataset.k2]=+e.target.value;applyFit(img,v)};
+ d.onclick=e=>{
+  e.stopPropagation();
+  if(e.target.matches('[data-n]'))d.remove();
+  if(e.target.matches('[data-y]')){d.remove();queue(async()=>{s.fit=v;await keep(t);showFit()})}
+ };
+ document.body.append(d);
+};
+showFit();
+</script>
 </body>
 </html>
