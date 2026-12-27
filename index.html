@@ -1024,5 +1024,23 @@ header button,header button.pri{background:none;border-color:var(--line);color:v
  #pl>input[type=range]{display:none!important}
 }
 </style>
+<style>
+h1{font-size:var(--ts,2.2rem)}
+#ts{width:100%;accent-color:var(--accent)}
+</style>
+<script>
+const setTitle=v=>document.documentElement.style.setProperty('--ts',v+'rem');
+const tsChrome=chrome;
+chrome=()=>{tsChrome();setTitle(site.titleSize||2.2)};
+const tsSettings=settings;
+settings=()=>{
+ tsSettings();
+ $('#s1').insertAdjacentHTML('afterend',`<br><label>제목 글씨 크기</label><input type="range" id="ts" min="1.2" max="4" step="0.1" value="${site.titleSize||2.2}">`);
+ $('#ts').oninput=e=>setTitle(e.target.value);
+};
+const tsSave=acts.saveSite;
+acts.saveSite=async()=>{site.titleSize=+$('#ts').value;await tsSave()};
+addEventListener('hashchange',()=>setTitle(site.titleSize||2.2));
+</script>
 </body>
 </html>
