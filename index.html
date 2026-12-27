@@ -763,7 +763,7 @@ acts.bgm=async d=>{
   if(!id)return note('유튜브 링크를 확인해 주세요');
   const name=await ask('곡 제목',{val:'유튜브 음악'});if(name===null)return;
   s={yt:id,name};
- }else{file=await pick('audio/*');if(!file)return}
+ }else{file=await pick('audio/*,video/mp4');if(!file)return}
  queue(async()=>{
   if(file)s={path:await upload(file,'media'),name:file.name.replace(/\.\w+$/,'')};
   (t.songs=t.songs||[]).push(s);await keep(t);route();sync();
