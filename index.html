@@ -860,5 +860,35 @@ const volCue=cue;
 cue=()=>{volCue();setVol()};
 setVol();
 </script>
+<script>
+const art=document.createElement('img');
+art.alt='';
+art.style.cssText='display:none;width:220px;height:200px;object-fit:cover';
+pl.prepend(art);
+const picBtn=document.createElement('button');
+picBtn.style.cssText='display:block;margin:0 auto 8px';
+pl.append(picBtn);
+const showArt=()=>{
+ const s=songs[n],file=!!s?.path&&!/\.mp4$/i.test(s.path);
+ art.style.display=file&&s.cover?'block':'none';
+ if(s?.cover)art.src=blobs[s.cover]||s.cover;
+ picBtn.style.display=file&&admin?'block':'none';
+ picBtn.textContent=s?.cover?'사진 변경':'사진 넣기';
+};
+picBtn.onclick=async e=>{
+ e.stopPropagation();
+ const t=owner,s=songs[n],f=await pick('image/*');if(!f)return;
+ queue(async()=>{
+  const {full}=await prepImg(f),path='images/'+uid()+'.jpg',old=s.cover;
+  await gput(path,toB64(full));blobs[path]=URL.createObjectURL(f);
+  s.cover=path;
+  if(t.bgm===s.path){delete t.bgm;t.songs=[s,...(t.songs||[])]}
+  await keep(t);if(old)await gdel(old);showArt();
+ });
+};
+const artCue=cue;
+cue=()=>{artCue();showArt()};
+showArt();
+</script>
 </body>
 </html>
