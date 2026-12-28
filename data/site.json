@@ -31,17 +31,6 @@
   "bannerPos": "50% 0%",
   "avatarPos": "50% 0%"
  },
- "songs": [
-  {
-   "path": "media/my5z5r2z630z.m4a",
-   "name": "흠냐냥",
-   "cover": "images/my5zcy9i7c8v.jpg",
-   "fit": {
-    "x": 50,
-    "y": 21,
-    "z": 100
-   }
-  }
- ],
+ "songs": [],
  "titleSize": 1.9
 }
