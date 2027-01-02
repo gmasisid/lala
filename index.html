@@ -1078,24 +1078,26 @@ async function slider(box){
 }
 function news(){
  const el=$('.news');if(!el)return;
- const items=data.folders.filter(f=>!tab||f.id===tab).flatMap(f=>f.posts.map(p=>({f,p}))).sort((a,b)=>(b.p.date||'').localeCompare(a.p.date||'')).slice(0,5);
- el.innerHTML=`<h3>최근 소식${tab?`<a data-go="#/f/${tab}">+</a>`:''}</h3><div class="tabs">`+[{id:'',name:'전체'},...data.folders].map(f=>`<button data-tab="${f.id}" class="${f.id===tab?'on':''}">${esc(f.name)}</button>`).join('')+'</div>'+
+ const items=data.folders.flatMap(f=>f.posts.map(p=>({f,p}))).sort((a,b)=>(b.p.date||'').localeCompare(a.p.date||'')).slice(0,5);
+ el.innerHTML='<h3 style="border-bottom:2px solid #222;padding-bottom:6px">최근 소식</h3>'+
   (items.map(({f,p})=>`<a class="item" data-go="#/p/${f.id}/${p.id}"><b>${esc(p.title)}</b><small>${esc(p.date||'')}</small></a>`).join('')||'<p class="sub">아직 글이 없어요</p>');
- el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;news()});
 }
 const rtHome=home;
 home=()=>{
  rtHome();
- const grid=m.querySelector('.grid');
- if(admin)grid.insertAdjacentHTML('beforebegin','<div class="manage">게시판 관리</div>');
- else grid.style.display='none';
- const quick=data.folders.map((f,i)=>{
+ m.querySelector('.grid').style.display='none';
+ let quick=data.folders.map((f,i)=>{
   const c=f.cover&&(blobs[f.cover.path]||f.cover.path);
   return `<a data-go="#/f/${f.id}"><span${c?` style="background-image:url('${c}')"`:''}>${c?'':icon2(i)}</span>${esc(f.name)}</a>`;
  }).join('');
+ if(admin)quick+='<a data-act="addFolder"><span style="font-size:1.6rem">+</span>폴더 추가</a>';
  m.insertAdjacentHTML('afterbegin',`<div class="slider"><div class="track"><div class="slide"></div></div>${site.sub?`<div class="cap">${esc(site.sub)}</div>`:''}<div class="dots"></div></div><div class="quick">${quick}</div><div class="news"></div>`);
  news();nav();slider(m.querySelector('.slider'));
+ sortable(m.querySelector('.quick'),{draggable:'a[data-go]',onEnd:e=>{
+  if(e.oldDraggableIndex===e.newDraggableIndex)return;
+  data.folders.splice(e.newDraggableIndex,0,...data.folders.splice(e.oldDraggableIndex,1));
+  queue(async()=>{await saveContent();route()});
+ }});
 };
-</script>
 </body>
 </html>
