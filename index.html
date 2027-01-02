@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Archive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"Griun";src:url("Griun_Kkukku-Rg.ttf") format("truetype");font-weight:100 900;font-display:swap}
 :root{--accent:#4f46e5;--bg:#eef0f8;--fg:#17171c;--mut:#6a6a78;--card:#fff;--line:#cfd2e3}
@@ -960,69 +960,8 @@ for(const name of ['folderCoverPos','postPos']){
 #pl input[type=range],#dlg input[type=range]{accent-color:var(--accent)}
 </style>
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Gowun+Batang&family=Noto+Sans+KR:wght@300;400;500&display=swap");
-:root{color-scheme:light;--bg:#fbf8e9;--fg:#26301d;--mut:#6f755f;--card:#fffdf4;--line:#e4dfc6;
- --serif:"Cormorant Garamond","Gowun Batang",serif}
-body{font:300 15px/1.8 "Noto Sans KR",sans-serif}
-h1,h2,#dlg b,.iname,.card b{font-family:var(--serif);font-weight:400;letter-spacing:.01em}
-header,main,footer{max-width:900px}
-
-/* 상단: 큰 녹색 배너. 저장소에 hero.jpg를 올리면 사진이 깔려요 */
-header{margin:14px auto 28px;padding:64px 22px 48px;border-radius:28px;text-align:center;color:#fbf8e9;
- background:linear-gradient(rgba(10,20,5,.25),rgba(10,20,5,.45)),url("hero.jpg") center/cover,var(--accent)}
-@media(max-width:928px){header{margin-inline:12px}}
-.hd{flex-direction:column-reverse;align-items:center;gap:26px}
-h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.25}
-header .sub{color:#ece9d4}
-header button,header button.pri{background:#f6f2dc;border-color:#f6f2dc;color:#26301d;font-weight:400;padding:5px 18px}
-
-h2{font-size:2.3rem;text-align:center;color:var(--accent)}
-h2+.sub{text-align:center;margin-bottom:28px}
-.crumb{text-align:center}
-
-/* 목록 카드 */
-.grid{grid-template-columns:repeat(auto-fill,minmax(min(220px,44%),1fr));gap:22px}
-.card{border:0;border-radius:18px;box-shadow:none;text-align:center}
-.card:hover{box-shadow:0 8px 24px rgba(40,60,20,.16)}
-.cover{aspect-ratio:3/4}
-.card .cover{border:0}
-.card b{font-size:1.35rem;color:var(--accent)}
-.card small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mv{justify-content:center}
-.add{border:1px dashed var(--accent);border-radius:18px;font-weight:400}
-
-/* 글, 버튼, 창 */
-.txt{border:0;border-radius:18px;padding:22px 24px}
-.pic,.vid{border-radius:18px}
-button{border-width:1px;border-radius:999px;padding:6px 16px}
-button.pri{font-weight:400}
-.in,textarea{border-radius:14px}
-.blk,#pl,#dlg .box{border-radius:22px}
-.ibox{border:0;border-radius:28px}
-.ibanner{height:240px}
-.iname{font-size:2.4rem}
-.itab td:first-child{font-weight:500}
-footer{text-align:center}
-#pl input[type=range],#dlg input[type=range]{accent-color:var(--accent)}
-</style>
-<style>
-body{font:16px/1.75 "Griun",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-h1,h2,#dlg b,.iname,.card b{font-family:"Griun",serif}
-button.pri,header button,.add{font-weight:700}
-</style>
-<style>
-/* 상단: 상자 없이 글씨만 */
-header{background:none;margin-bottom:0;padding:40px 18px 8px;color:var(--fg)}
-h1{color:var(--accent)}
-header .sub{color:var(--mut)}
-header button,header button.pri{background:none;border-color:var(--line);color:var(--mut);font-size:.8rem;padding:3px 12px}
-.hd{gap:14px}
-/* 플레이어: 사진 높이만 줄이기 */
 #pl img,#pl>video{height:110px!important;object-fit:cover}
-<style>
-@media (hover:none) and (pointer:coarse){
- #pl>input[type=range]{display:none!important}
-}
+@media (hover:none) and (pointer:coarse){#pl>input[type=range]{display:none!important}}
 </style>
 <style>
 h1{font-size:var(--ts,2.2rem)}
@@ -1041,6 +980,75 @@ settings=()=>{
 const tsSave=acts.saveSite;
 acts.saveSite=async()=>{site.titleSize=+$('#ts').value;await tsSave()};
 addEventListener('hashchange',()=>setTitle(site.titleSize||2.2));
+</script>
+ <!-- ===== 군부대 홈페이지 테마 : </body> 바로 위에 붙여넣기 ===== -->
+<style>
+:root,:root body{--accent:#3d4f2c!important;--navy:#1f2a18;--gold:#c2a14d;--bg:#eef0ea;--fg:#1d2119;--mut:#626957;--card:#fff;--line:#c9cdbd}
+body{font:15px/1.75 "Noto Sans KR",sans-serif;background:var(--bg)}
+h1,h2,#dlg b,.iname,.card b{font-family:"Noto Sans KR",sans-serif;font-weight:700;letter-spacing:-.02em}
+main,footer{max-width:1000px}
+
+/* 상단 */
+header{max-width:none;margin:0;padding:0;border-radius:0;background:#fff;text-align:left;color:var(--fg);border-bottom:4px solid var(--gold)}
+.util{background:var(--navy);color:#dfe3d3;font-size:.75rem;padding:5px max(18px,calc(50% - 482px))}
+header .hd{flex-direction:row;justify-content:space-between;align-items:center;gap:10px;padding:16px max(18px,calc(50% - 482px))}
+header .hd>a{display:flex;align-items:center;gap:12px;min-width:0}
+header .hd>a::before{content:"★";flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--gold);font-size:1.4rem;border:3px double var(--gold)}
+header h1{font-size:clamp(1.2rem,var(--ts,1.7rem),2.4rem);color:var(--navy);line-height:1.3}
+header>.sub{display:none}
+header button,header button.pri{border-radius:2px;border-color:var(--line);color:var(--mut)}
+#gnb{display:flex;overflow-x:auto;background:var(--accent);padding:0 max(6px,calc(50% - 494px))}
+#gnb a{flex:none;color:#fff;padding:11px 18px;font-weight:700;font-size:.92rem;border-bottom:3px solid transparent}
+#gnb a:hover,#gnb a.on{background:var(--navy);border-bottom-color:var(--gold)}
+
+/* 첫 화면 배너 (hero.jpg 있으면 배경으로 깔림) */
+.visual{padding:46px 28px;margin-bottom:26px;color:#fff;border-left:8px solid var(--gold);background:linear-gradient(90deg,rgba(20,28,14,.92),rgba(40,52,28,.6)),url("hero.jpg") center/cover,var(--accent)}
+.visual strong{display:block;font-size:clamp(1.4rem,5vw,2.2rem);line-height:1.35}
+.visual span{color:#d8dccb;font-size:.9rem}
+.sec{font-size:1.15rem;font-weight:700;color:var(--navy);border-bottom:2px solid var(--navy);padding-bottom:6px}
+
+/* 게시판, 카드, 버튼 */
+.crumb{text-align:right;font-size:.8rem;border-bottom:1px solid var(--line);padding-bottom:8px}
+h2{text-align:left;font-size:1.5rem;color:var(--navy);border-left:6px solid var(--accent);padding-left:12px}
+h2+.sub{text-align:left;margin-bottom:18px}
+.card{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:0;text-align:left}
+.card:hover{border-color:var(--accent);box-shadow:0 4px 12px rgba(30,42,24,.18)}
+.card b{font-size:1rem;color:var(--fg)}
+.add{border:1px dashed var(--accent);border-radius:0}
+.mv{justify-content:flex-start}
+button,.in,textarea,.txt,.pic,.vid,.blk,#pl,#dlg .box,.txtlock{border-radius:2px}
+.txt{border:1px solid var(--line);border-top:2px solid var(--navy)}
+
+/* 소개(입장) 화면 */
+.ibox{border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:0}
+.iav{border-radius:2px}
+.itab td:first-child{background:var(--bg);color:var(--navy);padding-left:14px}
+.itab td:last-child{padding-left:16px}
+
+footer{max-width:none;margin-top:40px;background:var(--navy);padding:28px 18px 300px;text-align:center}
+footer .sub{color:#cfd4c0}
+</style>
+<script>
+const milChrome=chrome;
+const nav=()=>{
+ let g=$('#gnb');
+ if(!g){g=document.createElement('nav');g.id='gnb';$('#h').append(g)}
+ const cur=location.hash.split('/')[2]||'';
+ g.innerHTML='<a data-go="#/" class="'+(cur?'':'on')+'">부대 홈</a>'+data.folders.map(f=>`<a data-go="#/f/${f.id}" class="${f.id===cur?'on':''}">${esc(f.name)}</a>`).join('');
+};
+chrome=()=>{
+ milChrome();
+ $('#h').insertAdjacentHTML('afterbegin','<div class="util">관계자 외 열람 제한 | 보안수칙을 준수합시다</div>');
+ nav();
+};
+const milHome=home;
+home=()=>{
+ milHome();
+ m.insertAdjacentHTML('afterbegin',`<div class="visual"><strong>${esc(site.sub||'충성! 방문을 환영합니다')}</strong><span>${esc(site.title||'')} 공식 홈페이지</span></div><div class="sec">주요 게시판</div>`);
+ nav();
+};
+const milFolder=folderView;
+folderView=async id=>{await milFolder(id);nav()};
 </script>
 </body>
 </html>
