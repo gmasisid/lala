@@ -1086,7 +1086,7 @@ const rtHome=home;
 home=()=>{
  rtHome();
  m.querySelector('.grid').style.display='none';
-let quick=data.folders.slice(0,4).map((f,i)=>{
+let quick=(admin?data.folders:data.folders.slice(0,4)).map((f,i)=>{
   const c=f.cover&&(blobs[f.cover.path]||f.cover.path);
   return `<a data-go="#/f/${f.id}"><span${c?` style="background-image:url('${c}')"`:''}>${c?'':icon2(i)}</span>${esc(f.name)}</a>`;
  }).join('');
