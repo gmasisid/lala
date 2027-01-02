@@ -981,74 +981,121 @@ const tsSave=acts.saveSite;
 acts.saveSite=async()=>{site.titleSize=+$('#ts').value;await tsSave()};
 addEventListener('hashchange',()=>setTitle(site.titleSize||2.2));
 </script>
- <!-- ===== 군부대 홈페이지 테마 : </body> 바로 위에 붙여넣기 ===== -->
+<!-- ===== 새 테마 : 예전 군부대 테마 자리에 넣기 ===== -->
 <style>
-:root,:root body{--accent:#3d4f2c!important;--navy:#1f2a18;--gold:#c2a14d;--bg:#eef0ea;--fg:#1d2119;--mut:#626957;--card:#fff;--line:#c9cdbd}
-body{font:15px/1.75 "Noto Sans KR",sans-serif;background:var(--bg)}
-h1,h2,#dlg b,.iname,.card b{font-family:"Noto Sans KR",sans-serif;font-weight:700;letter-spacing:-.02em}
-main,footer{max-width:1000px}
+:root,:root body{--accent:#14386b!important;--navy:#14386b;--bg:#fff;--fg:#1c1f26;--mut:#727885;--card:#fff;--line:#e5e8ee}
+body{font:15px/1.6 "Noto Sans KR",sans-serif;background:#fff;overflow-x:hidden}
+h1,h2,#dlg b,.iname,.card b{font-family:"Noto Sans KR",sans-serif;font-weight:700;letter-spacing:-.03em}
+header,main,footer{max-width:720px}
 
 /* 상단 */
-header{max-width:none;margin:0;padding:0;border-radius:0;background:#fff;text-align:left;color:var(--fg);border-bottom:4px solid var(--gold)}
-.util{background:var(--navy);color:#dfe3d3;font-size:.75rem;padding:5px max(18px,calc(50% - 482px))}
-header .hd{flex-direction:row;justify-content:space-between;align-items:center;gap:10px;padding:16px max(18px,calc(50% - 482px))}
-header .hd>a{display:flex;align-items:center;gap:12px;min-width:0}
-header .hd>a::before{content:"★";flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--gold);font-size:1.4rem;border:3px double var(--gold)}
-header h1{font-size:clamp(1.2rem,var(--ts,1.7rem),2.4rem);color:var(--navy);line-height:1.3}
+header{margin:0 auto;padding:0;background:#fff;border:0;border-radius:0;text-align:left;color:var(--fg)}
+header .hd{flex-direction:row;justify-content:space-between;align-items:center;gap:8px;padding:12px 18px}
+header .hd>a{display:flex;align-items:center;gap:8px;min-width:0}
+header .hd>a::before{content:"★";flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;border:3px double #fff;outline:1.5px solid var(--navy)}
+header h1{font-size:clamp(1.05rem,4.8vw,1.4rem);color:var(--navy)}
 header>.sub{display:none}
-header button,header button.pri{border-radius:2px;border-color:var(--line);color:var(--mut)}
-#gnb{display:flex;overflow-x:auto;background:var(--accent);padding:0 max(6px,calc(50% - 494px))}
-#gnb a{flex:none;color:#fff;padding:11px 18px;font-weight:700;font-size:.92rem;border-bottom:3px solid transparent}
-#gnb a:hover,#gnb a.on{background:var(--navy);border-bottom-color:var(--gold)}
+header .hd button,header .hd button.pri{background:none;border:0;color:#555;font-weight:700;padding:4px 6px}
+header .hd #ham{font-size:1.5rem;line-height:1}
+#gnb{display:none;background:var(--navy)}
+#gnb.open{display:block}
+#gnb a{display:block;color:#fff;padding:11px 18px;border-top:1px solid rgba(255,255,255,.15)}
 
-/* 첫 화면 배너 (hero.jpg 있으면 배경으로 깔림) */
-.visual{padding:46px 28px;margin-bottom:26px;color:#fff;border-left:8px solid var(--gold);background:linear-gradient(90deg,rgba(20,28,14,.92),rgba(40,52,28,.6)),url("hero.jpg") center/cover,var(--accent)}
-.visual strong{display:block;font-size:clamp(1.4rem,5vw,2.2rem);line-height:1.35}
-.visual span{color:#d8dccb;font-size:.9rem}
-.sec{font-size:1.15rem;font-weight:700;color:var(--navy);border-bottom:2px solid var(--navy);padding-bottom:6px}
+/* 자동 슬라이드 */
+.slider{position:relative;overflow:hidden;margin:-18px -18px 0;aspect-ratio:5/3;background:var(--navy)}
+.track{display:flex;height:100%;transition:transform .6s}
+.slide{flex:0 0 100%;background:var(--navy) center/cover}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:30px 18px 24px;color:#fff;font-size:1.15rem;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:7px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45)}
+.dots i.on{background:#fff}
 
-/* 게시판, 카드, 버튼 */
-.crumb{text-align:right;font-size:.8rem;border-bottom:1px solid var(--line);padding-bottom:8px}
-h2{text-align:left;font-size:1.5rem;color:var(--navy);border-left:6px solid var(--accent);padding-left:12px}
-h2+.sub{text-align:left;margin-bottom:18px}
-.card{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:0;text-align:left}
-.card:hover{border-color:var(--accent);box-shadow:0 4px 12px rgba(30,42,24,.18)}
+/* 동그란 바로가기 */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;padding:24px 0}
+.quick a{text-align:center;font-size:.82rem;font-weight:500;cursor:pointer;word-break:keep-all}
+.quick span{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 7px;border-radius:50%;background:#f2f4f8 center/cover;color:var(--navy)}
+
+/* 소식 */
+.news h3{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font-size:1.3rem}
+.news h3 a{font-weight:300;font-size:2rem;cursor:pointer}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;border:0;border-radius:99px;background:none}
+.tabs button.on{background:#222;color:#fff}
+.item{display:block;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.item b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{color:var(--mut)}
+.manage{margin:30px 0 0;font-weight:700}
+
+/* 나머지 */
+h2{font-size:1.3rem;text-align:left;color:var(--fg)}
+h2+.sub,.crumb{text-align:left}
+.card{border:1px solid var(--line);border-radius:12px;text-align:left}
 .card b{font-size:1rem;color:var(--fg)}
-.add{border:1px dashed var(--accent);border-radius:0}
-.mv{justify-content:flex-start}
-button,.in,textarea,.txt,.pic,.vid,.blk,#pl,#dlg .box,.txtlock{border-radius:2px}
-.txt{border:1px solid var(--line);border-top:2px solid var(--navy)}
-
-/* 소개(입장) 화면 */
-.ibox{border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:0}
-.iav{border-radius:2px}
-.itab td:first-child{background:var(--bg);color:var(--navy);padding-left:14px}
-.itab td:last-child{padding-left:16px}
-
-footer{max-width:none;margin-top:40px;background:var(--navy);padding:28px 18px 300px;text-align:center}
-footer .sub{color:#cfd4c0}
+.cover{aspect-ratio:3/4}
+.txt{border:1px solid var(--line);border-radius:12px}
+footer{max-width:none;margin-top:36px;padding:0 0 180px;background:#f5f6f8;text-align:center}
+.fnav{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 22px;padding:14px;background:var(--navy);color:#fff;font-size:.85rem;font-weight:700;margin-bottom:16px}
+.fnav a{cursor:pointer}
+footer .sub{color:var(--mut)}
 </style>
 <script>
-const milChrome=chrome;
+const ICONS=['M4 10v4h3l8 5V5l-8 5z M18 9v6','M5 6h14v14H5z M5 10h14 M9 3v5 M15 3v5','M12 4a8 8 0 1 0 8 8 M12 9a3 3 0 1 0 3 3 M12 12l8-8','M12 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M9 15l-2 6 5-3 5 3-2-6','M4 6h16v13H4z M8 11h4 M8 15h8'];
+const icon2=i=>`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="${ICONS[i%ICONS.length]}"/></svg>`;
+let timer,tab='';
+
 const nav=()=>{
- let g=$('#gnb');
- if(!g){g=document.createElement('nav');g.id='gnb';$('#h').append(g)}
- const cur=location.hash.split('/')[2]||'';
- g.innerHTML='<a data-go="#/" class="'+(cur?'':'on')+'">부대 홈</a>'+data.folders.map(f=>`<a data-go="#/f/${f.id}" class="${f.id===cur?'on':''}">${esc(f.name)}</a>`).join('');
+ const links=data.folders.map(f=>`<a data-go="#/f/${f.id}">${esc(f.name)}</a>`).join('');
+ const g=$('#gnb');if(g)g.innerHTML='<a data-go="#/">홈</a>'+links;
+ const fn=$('.fnav');if(fn)fn.innerHTML=links;
 };
+const rtChrome=chrome;
 chrome=()=>{
- milChrome();
- $('#h').insertAdjacentHTML('afterbegin','<div class="util">관계자 외 열람 제한 | 보안수칙을 준수합시다</div>');
+ rtChrome();
+ const login=$('#h [data-act=login]');if(login)login.textContent='로그인';
+ $('#h .bar').insertAdjacentHTML('beforeend','<button id="ham" aria-label="메뉴">≡</button>');
+ $('#h').insertAdjacentHTML('beforeend','<nav id="gnb"></nav>');
+ $('#ham').onclick=()=>$('#gnb').classList.toggle('open');
+ $('#f').insertAdjacentHTML('afterbegin','<div class="fnav"></div>');
  nav();
 };
-const milHome=home;
+addEventListener('hashchange',()=>$('#gnb')?.classList.remove('open'));
+
+/* 저장소에 hero1.jpg ~ hero5.jpg 를 올리면 슬라이드 사진이 돼요 */
+const exists=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(src);i.onerror=()=>r(null);i.src=src});
+const heroes=Promise.all([1,2,3,4,5].map(n=>exists(`hero${n}.jpg`))).then(a=>a.filter(Boolean));
+async function slider(box){
+ let list=await heroes;
+ if(!list.length)list=data.folders.filter(f=>f.cover).map(f=>blobs[f.cover.path]||f.cover.path);
+ if(!box.isConnected)return;
+ const track=box.querySelector('.track'),dots=box.querySelector('.dots');
+ if(list.length)track.innerHTML=list.map(u=>`<div class="slide" style="background-image:url('${u}')"></div>`).join('');
+ const len=list.length||1;let i=0,x=0;
+ const show=n=>{i=(n+len)%len;track.style.transform=`translateX(-${i*100}%)`;dots.innerHTML=len>1?list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):''};
+ const play=()=>{clearInterval(timer);timer=setInterval(()=>box.isConnected?show(i+1):clearInterval(timer),3500)};
+ box.ontouchstart=e=>x=e.touches[0].clientX;
+ box.ontouchend=e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>40){show(i+(d<0?1:-1));play()}};
+ show(0);play();
+}
+function news(){
+ const el=$('.news');if(!el)return;
+ const items=data.folders.filter(f=>!tab||f.id===tab).flatMap(f=>f.posts.map(p=>({f,p}))).sort((a,b)=>(b.p.date||'').localeCompare(a.p.date||'')).slice(0,5);
+ el.innerHTML=`<h3>최근 소식${tab?`<a data-go="#/f/${tab}">+</a>`:''}</h3><div class="tabs">`+[{id:'',name:'전체'},...data.folders].map(f=>`<button data-tab="${f.id}" class="${f.id===tab?'on':''}">${esc(f.name)}</button>`).join('')+'</div>'+
+  (items.map(({f,p})=>`<a class="item" data-go="#/p/${f.id}/${p.id}"><b>${esc(p.title)}</b><small>${esc(p.date||'')}</small></a>`).join('')||'<p class="sub">아직 글이 없어요</p>');
+ el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;news()});
+}
+const rtHome=home;
 home=()=>{
- milHome();
- m.insertAdjacentHTML('afterbegin',`<div class="visual"><strong>${esc(site.sub||'충성! 방문을 환영합니다')}</strong></div><div class="sec">주요 게시판</div>`);
- nav();
+ rtHome();
+ const grid=m.querySelector('.grid');
+ if(admin)grid.insertAdjacentHTML('beforebegin','<div class="manage">게시판 관리</div>');
+ else grid.style.display='none';
+ const quick=data.folders.map((f,i)=>{
+  const c=f.cover&&(blobs[f.cover.path]||f.cover.path);
+  return `<a data-go="#/f/${f.id}"><span${c?` style="background-image:url('${c}')"`:''}>${c?'':icon2(i)}</span>${esc(f.name)}</a>`;
+ }).join('');
+ m.insertAdjacentHTML('afterbegin',`<div class="slider"><div class="track"><div class="slide"></div></div>${site.sub?`<div class="cap">${esc(site.sub)}</div>`:''}<div class="dots"></div></div><div class="quick">${quick}</div><div class="news"></div>`);
+ news();nav();slider(m.querySelector('.slider'));
 };
-const milFolder=folderView;
-folderView=async id=>{await milFolder(id);nav()};
 </script>
 </body>
 </html>
